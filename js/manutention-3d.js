@@ -112,14 +112,28 @@ const danger = (rx, ry) => texture(256, 256, (g, l, h) => {
   grain(g, l, h, 2500, .3);
 }, rx, ry);
 const peint = (rx, ry) => new T.MeshStandardMaterial({ map: danger(rx, ry), roughness: .75 });
-function plaque(texte, l = 1.1) {
-  const t = texture(512, 160, (g, w, h) => {
+/* rapport : hauteur / largeur (plaque presque carrée pour un seul chiffre, texte plus grand) */
+function plaque(texte, l = 1.1, rapport = .3125) {
+  const t = texture(512, Math.round(512 * rapport), (g, w, h) => {
     g.fillStyle = "#e9ebe6"; g.fillRect(0, 0, w, h); grain(g, w, h, 900, .12);
     g.strokeStyle = "#20262e"; g.lineWidth = 12; g.strokeRect(10, 10, w - 20, h - 20);
-    g.fillStyle = "#20262e"; g.font = "700 96px Luciole, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText(texte, w / 2, h / 2 + 6);
+    g.fillStyle = "#20262e"; g.font = `700 ${Math.round(h * .6)}px Luciole, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(texte, w / 2, h / 2 + h * .04);
   });
-  return [new T.PlaneGeometry(l, l * .3125), new T.MeshStandardMaterial({ map: t, roughness: .6 })];
+  return [new T.PlaneGeometry(l, l * rapport), new T.MeshStandardMaterial({ map: t, roughness: .6 })];
+}
+/* Numéro peint sur le dessus d'un plateau (visible quand la pile est vide) : peinture claire usée */
+function marquage(texte, l) {
+  const t = texture(512, 512, (g, w, h) => {
+    g.fillStyle = "rgba(226,228,220,.82)"; g.font = "700 400px Luciole, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(texte, w / 2, h / 2 + 20);
+    g.globalCompositeOperation = "destination-out";
+    grain(g, w, h, 2500, .5, 3);
+  });
+  const m = objet(new T.PlaneGeometry(l, l), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, depthWrite: false }), 0, 0, 0);
+  m.castShadow = false;
+  m.rotation.x = -Math.PI / 2;
+  return m;
 }
 
 const L = 1.85, H = 1.1, P = 1.5;
@@ -199,7 +213,8 @@ for (const [nom, x] of [["1", -2.6], ["2", 0], ["3", 2.6]]) {
   bloc(2.2, .18, 1.85, ACIER, x, .55, 0);
   bloc(2.04, .02, 1.7, CAOUTCHOUC, x, .65, 0);
   for (const dx of [-.92, .92]) for (const dz of [-.75, .75]) pied(x + dx, dz, .48);
-  objet(...plaque(nom, 1.05), x, .24, 1.0);
+  marquage(nom, 1.45).position.set(x, .662, 0);
+  objet(...plaque(nom, .62, .8), x, .3, .99);
 }
 
 const bandes = {};
