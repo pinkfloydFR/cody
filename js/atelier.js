@@ -433,21 +433,23 @@
   }
 
   /* ---------- Vitesse et pas à pas (communs aux deux ateliers) ----------
-     Curseur à crans de 0,1× à 4×, puis « max » (résultat immédiat) ; 1× = l'ancienne vitesse moyenne.
+     Curseur à crans de 0,1× à 2× (demande de l'enseignant : pas plus vite) ; 1× = l'ancienne vitesse moyenne.
+     Le pas à pas joue toujours à 0,5× (dans chaque atelier). Les tests navigateur posent
+     window.codyTestInstantane = true pour un résultat immédiat.
      Le choix est retenu (« cody-vitesse », commun aux deux ateliers). Renvoie le facteur courant. */
-  const VITESSES = [0.1, 0.25, 0.5, 1, 2, 4, Infinity];
+  const VITESSES = [0.1, 0.25, 0.5, 1, 2];
   function vitesse(curseur, afficheur) {
     const dernier = VITESSES.length - 1;
     curseur.min = 0; curseur.max = dernier; curseur.step = 1;
     curseur.value = Math.min(Math.max(Math.round(+memo.lire("cody-vitesse", 3)) || 0, 0), dernier);
     const maj = () => {
       const f = VITESSES[+curseur.value];
-      afficheur.textContent = f === Infinity ? "max" : String(f).replace(".", ",") + "×";
-      curseur.setAttribute("aria-valuetext", f === Infinity ? "maximum" : afficheur.textContent);
+      afficheur.textContent = String(f).replace(".", ",") + "×";
+      curseur.setAttribute("aria-valuetext", afficheur.textContent);
     };
     curseur.addEventListener("input", () => { maj(); memo.ecrire("cody-vitesse", +curseur.value); });
     maj();
-    return () => VITESSES[+curseur.value];
+    return () => (window.codyTestInstantane ? Infinity : VITESSES[+curseur.value]);
   }
   /* Bouton pause / lecture. etat : null (rien ne tourne : grisé), "lecture" (propose la pause),
      "pause" (propose la lecture) */

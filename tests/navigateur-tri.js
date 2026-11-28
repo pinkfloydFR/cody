@@ -25,7 +25,7 @@
     const depart = { type: "manut_depart", x: 30, y: 30, deletable: false };
     if (prog.length) depart.next = { block: chaine(prog) };
     B.serialization.blocks.append(depart, ws);
-    document.getElementById("vitesse").value = document.getElementById("vitesse").max;
+    window.codyTestInstantane = true;
     document.getElementById("lancer").click();
     return [...document.querySelectorAll("#verdict strong, #verdict .verdict-textes span")].map((e) => e.textContent).join(" | ");
   };

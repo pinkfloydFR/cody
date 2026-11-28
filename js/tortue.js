@@ -390,7 +390,8 @@
 
   function avancerAnim() {
     const st = anim.st, cmds = anim.cmds;
-    let budget = PAS_1X * facteur();
+    /* Le pas à pas joue toujours à 0,5× */
+    let budget = PAS_1X * (anim.etape ? 0.5 : facteur());
     while (budget > 0 && anim.i < cmds.length) {
       const c = cmds[anim.i];
       if (c.t === "av") {

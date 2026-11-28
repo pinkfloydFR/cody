@@ -300,11 +300,11 @@
   }
 
   /* ---------- Animation ---------- */
-  /* L'élève lance lui-même l'animation et la règle : le curseur au maximum donne le résultat immédiat.
-     (Windows « effets d'animation » désactivés ne doit pas masquer les mouvements du bras.)
-     Durée d'une action : 420 ms à 1× (A.vitesse : de 0,1× à 4×, puis « max » = 0). */
+  /* L'élève lance lui-même l'animation et la règle (Windows « effets d'animation » désactivés ne doit
+     pas masquer les mouvements du bras). Durée d'une action : 420 ms à 1× (A.vitesse : 0,1× à 2×) ;
+     le pas à pas joue toujours à 0,5×. */
   const facteur = A.vitesse($("vitesse"), $("vitesse-valeur"));
-  const duree = () => 420 / facteur();
+  const duree = () => 420 / (anim && anim.etape && !window.codyTestInstantane ? 0.5 : facteur());
   let niv = NIVEAUX[0], numNiv = 0, anim = null, vu = null, montre = null;
 
   /* État de la machine au lancement (place de la pince ou orientation des plateaux) : inconnu de

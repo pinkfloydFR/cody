@@ -87,8 +87,9 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
   « Recommencer le niveau » (efface le programme après confirmation, garde les étoiles).
 - Puis **pas à pas** : « Pause » / « Lecture » (un seul bouton, grisé hors exécution) et « Action
   suivante » (lance le programme en pause si rien ne tourne ; joue un bloc au traçage, une action à la
-  manutention, puis surligne la suivante). Vitesse à crans 0,1× à 4× puis « max » (`A.vitesse`,
-  affichée à côté, retenue : `cody-vitesse`) ; 1× = 6 pas par image (traçage), 420 ms par action.
+  manutention, puis surligne la suivante). Vitesse à crans 0,1× à 2× (pas plus : demande de
+  l'enseignant ; `A.vitesse`, affichée à côté, retenue : `cody-vitesse`) ; 1× = 6 pas par image (traçage),
+  420 ms par action. Le pas à pas joue **toujours à 0,5×**. Tests navigateur : `codyTestInstantane`.
 - « Ton programme » : « Supprimer les blocs grisés » (`A.boutonNettoyer`, un seul groupe d'événements,
   Ctrl+Z les rend). Manutention : colonnes 5/7, blocs à l'échelle 1/1,2 (1,1 au traçage).
 
@@ -145,7 +146,7 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
   inconnu ; `verifier` contrôle toutes les positions (`reussiDepuis`) ; la position qui échoue est rejouée.
 - Réussite : postes identiques à l'objectif (ordre compris), pince vide, variables contrôlées (`varsFin`)
   justes. Erreur : arrêt et bloc fautif ; 500 instructions max. `executer()` calcule la trace,
-  l'interface l'anime (vitesse 5 : immédiat).
+  l'interface l'anime.
 - La 3D reçoit les mêmes « vues » que le 2D ; 2D de secours si WebGL échoue ou avec `?2d`.
 - **Second écran** : bouton (deux moniteurs) en haut à gauche de la scène, masqué seulement si
   `getScreenDetails()` (autorisé) ne voit qu'un écran (`screen.isExtended` ment dans Brave). Ouvre

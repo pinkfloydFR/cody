@@ -23,7 +23,7 @@
     ws.clear();
     B.serialization.blocks.append({ type: "tortue_depart", x: 30, y: 30, deletable: false,
       next: { block: chaine(prog) } }, ws);
-    document.getElementById("vitesse").value = document.getElementById("vitesse").max;
+    window.codyTestInstantane = true;
     document.getElementById("lancer").click();
     for (let k = 0; k < 100 && document.getElementById("lancer").getAttribute("aria-pressed") === "true"; k++) await attendre(50);
     return lire().replace(/\s+/g, " ").trim();
