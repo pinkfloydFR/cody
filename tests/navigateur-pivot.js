@@ -23,7 +23,7 @@
     const depart = { type: "manut_depart", x: 30, y: 30, deletable: false };
     if (prog.length) depart.next = { block: chaine(prog) };
     B.serialization.blocks.append(depart, ws);
-    document.getElementById("vitesse").value = 5;
+    document.getElementById("vitesse").value = document.getElementById("vitesse").max;
     document.getElementById("lancer").click();
     const texte = document.getElementById("verdict").innerText.replace(/\n+/g, " | ");
     window.Atelier.fermerFete();

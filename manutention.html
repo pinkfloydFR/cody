@@ -226,8 +226,17 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z"/></svg>
         <span>Recommencer le niveau</span>
       </button>
+      <div class="pas-a-pas" role="group" aria-label="Pas à pas">
+        <button class="btn btn-sec btn-icone" id="pause" type="button" title="Pause" aria-label="Pause" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+        <button class="btn btn-sec btn-icone" id="suivant" type="button" title="Action suivante (pas à pas)" aria-label="Action suivante">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7zM16 5h3v14h-3z"/></svg>
+        </button>
+      </div>
       <label class="vitesse">Vitesse
-        <input type="range" id="vitesse" min="1" max="5" value="3">
+        <input type="range" id="vitesse" min="0" max="6" step="1" value="3">
+        <output id="vitesse-valeur" for="vitesse">1×</output>
       </label>
     </div>
     <div class="verdict info" id="verdict" aria-live="polite"></div>

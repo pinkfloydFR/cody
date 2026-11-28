@@ -432,6 +432,33 @@
     bouton.querySelector("path").setAttribute("d", enCours ? "M6 6h12v12H6z" : "M7 4.5v15l12.5-7.5z");
   }
 
+  /* ---------- Vitesse et pas à pas (communs aux deux ateliers) ----------
+     Curseur à crans de 0,1× à 4×, puis « max » (résultat immédiat) ; 1× = l'ancienne vitesse moyenne.
+     Le choix est retenu (« cody-vitesse », commun aux deux ateliers). Renvoie le facteur courant. */
+  const VITESSES = [0.1, 0.25, 0.5, 1, 2, 4, Infinity];
+  function vitesse(curseur, afficheur) {
+    const dernier = VITESSES.length - 1;
+    curseur.min = 0; curseur.max = dernier; curseur.step = 1;
+    curseur.value = Math.min(Math.max(Math.round(+memo.lire("cody-vitesse", 3)) || 0, 0), dernier);
+    const maj = () => {
+      const f = VITESSES[+curseur.value];
+      afficheur.textContent = f === Infinity ? "max" : String(f).replace(".", ",") + "×";
+      curseur.setAttribute("aria-valuetext", f === Infinity ? "maximum" : afficheur.textContent);
+    };
+    curseur.addEventListener("input", () => { maj(); memo.ecrire("cody-vitesse", +curseur.value); });
+    maj();
+    return () => VITESSES[+curseur.value];
+  }
+  /* Bouton pause / lecture. etat : null (rien ne tourne : grisé), "lecture" (propose la pause),
+     "pause" (propose la lecture) */
+  function boutonPause(bouton, etat) {
+    const nom = etat === "pause" ? "Lecture" : "Pause";
+    bouton.disabled = !etat;
+    bouton.title = nom;
+    bouton.setAttribute("aria-label", nom);
+    bouton.querySelector("path").setAttribute("d", etat === "pause" ? "M7 4.5v15l12.5-7.5z" : "M6 5h4v14H6zM14 5h4v14h-4z");
+  }
+
   /* ---------- Écran de réussite : grandes étoiles, feu d'artifice, deux boutons ----------
      Comme l'animation du bras, il ignore « mouvements réduits » (demandé par l'enseignant, et
      le réglage Windows de son poste l'aurait masqué). Échap le ferme. */
@@ -819,5 +846,5 @@
     });
   })();
 
-  window.Atelier = { riche, sansMarques, memo, exports, imageBlocs, sombre, injecter, noter, creer, etoiles, bareme, feter, fermerFete, verdict, consigne, boutonsNiveaux, boutonConfirmer, boutonCopier, boutonNettoyer, marquerErreur, boutonIndice, aide, boutonExecuter, cadrer, expliquer, TEXTE_REPETER };
+  window.Atelier = { riche, sansMarques, memo, exports, imageBlocs, sombre, injecter, noter, creer, etoiles, bareme, feter, fermerFete, verdict, consigne, boutonsNiveaux, boutonConfirmer, boutonCopier, boutonNettoyer, marquerErreur, boutonIndice, aide, boutonExecuter, vitesse, boutonPause, cadrer, expliquer, TEXTE_REPETER };
 }

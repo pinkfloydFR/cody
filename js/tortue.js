@@ -347,14 +347,17 @@
   }
 
   /* ---------- Animation ---------- */
-  const VITESSES = [0, 1.5, 3, 6, 14, Infinity];
+  /* Pas du crayon par image à la vitesse 1× (curseur : A.vitesse) */
+  const PAS_1X = 6;
   const ui = {
     lancer: document.getElementById("lancer"), effacer: document.getElementById("effacer"),
     vitesse: document.getElementById("vitesse"), verdict: document.getElementById("verdict"),
     etat: Object.fromEntries(["x", "y", "cap", "stylo"].map((k) => [k, document.getElementById("etat-" + k)])),
     compteur: document.getElementById("compteur"), python: document.getElementById("code-python"),
     copier: document.getElementById("copier"), nav: document.getElementById("niveaux"),
+    pause: document.getElementById("pause"), suivant: document.getElementById("suivant"),
   };
+  const facteur = A.vitesse(ui.vitesse, document.getElementById("vitesse-valeur"));
   let niv = NIVEAUX[0], numNiv = 0, anim = null, etatVu = etatInitial(niv), boucle = 0;
 
   const dire = (etat, titre, detail, note) => A.verdict(ui.verdict, { etat, titre, detail, note });
@@ -370,11 +373,13 @@
     ui.etat.cap.textContent = net(((etatVu.h % 360) + 360) % 360) + "°";
     ui.etat.stylo.textContent = etatVu.bas ? "baissé" : "levé";
   }
+  /* L'animation tourne sauf en pause ; en pas à pas (etape), elle joue un bloc puis s'arrête */
+  const actif = () => anim && (!anim.pause || anim.etape);
   function animer() {
     boucle = 0;
-    if (anim) avancerAnim();
+    if (actif()) avancerAnim();
     dessus();
-    if (anim) boucle = requestAnimationFrame(animer);
+    if (actif()) boucle = requestAnimationFrame(animer);
   }
   const relancer = () => { if (!boucle) boucle = requestAnimationFrame(animer); };
 
@@ -385,7 +390,7 @@
 
   function avancerAnim() {
     const st = anim.st, cmds = anim.cmds;
-    let budget = VITESSES[+ui.vitesse.value];
+    let budget = PAS_1X * facteur();
     while (budget > 0 && anim.i < cmds.length) {
       const c = cmds[anim.i];
       if (c.t === "av") {
@@ -393,18 +398,46 @@
         const x2 = st.x + sens * pas * Math.cos(st.h * RAD), y2 = st.y + sens * pas * Math.sin(st.h * RAD);
         if (st.bas && pas > 0) trait(st.x, st.y, x2, y2, st);
         st.x = x2; st.y = y2; anim.fait += pas; budget -= pas;
-        if (anim.fait >= total - 1e-9) { anim.i++; anim.fait = 0; }
+        if (anim.fait >= total - 1e-9) { anim.i++; anim.fait = 0; anim.joue = true; }
       } else if (c.t === "tr") {
         const total = Math.abs(c.a), pas = Math.min(total - anim.fait, budget * 4);
         st.h += Math.sign(c.a) * pas; anim.fait += pas; budget -= pas / 4;
-        if (anim.fait >= total - 1e-9) { anim.i++; anim.fait = 0; }
-      } else {
-        if (c.t === "hl") ws.highlightBlock(c.id); else appliquer(st, c, null);
+        if (anim.fait >= total - 1e-9) { anim.i++; anim.fait = 0; anim.joue = true; }
+      } else if (c.t === "hl") {
+        /* Début d'un bloc : en pas à pas, on s'arrête dessus une fois le bloc précédent joué */
+        ws.highlightBlock(c.id);
         anim.i++;
+        if (anim.etape && anim.joue) { anim.etape = false; break; }
+      } else {
+        appliquer(st, c, null);
+        anim.i++;
+        anim.joue = true;
       }
     }
     etatVu = st;
     if (anim.i >= cmds.length) terminer();
+  }
+
+  /* ---------- Pause, lecture, action suivante ---------- */
+  function basculerPause() {
+    if (!anim) return;
+    anim.pause = !anim.pause;
+    anim.etape = false;
+    majPause();
+    relancer();
+  }
+  function suivant() {
+    if (!anim) { lancer(); if (!anim) return; }
+    anim.pause = true;
+    anim.etape = true;
+    anim.joue = false;
+    majPause();
+    relancer();
+  }
+  function majPause() {
+    A.boutonPause(ui.pause, anim.pause ? "pause" : "lecture");
+    if (anim.pause) dire("info", "En pause", "« Action suivante » joue le bloc surligné, « Lecture » reprend.");
+    else dire("info", "Exécution en cours", "");
   }
 
   function effacer() {
@@ -416,7 +449,10 @@
     etatBouton(false);
     dessus();
   }
-  const etatBouton = (enCours) => A.boutonExecuter(ui.lancer, enCours);
+  const etatBouton = (enCours) => {
+    A.boutonExecuter(ui.lancer, enCours);
+    A.boutonPause(ui.pause, enCours ? "lecture" : null);
+  };
 
   function lancer() {
     if (anim) { effacer(); dire("info", "Programme arrêté", ""); return; }
@@ -573,6 +609,8 @@
   });
 
   ui.lancer.addEventListener("click", lancer);
+  ui.pause.addEventListener("click", basculerPause);
+  ui.suivant.addEventListener("click", suivant);
   ui.effacer.addEventListener("click", () => { effacer(); attente(); });
   A.boutonCopier(ui.copier, ui.python);
   A.boutonNettoyer(document.getElementById("nettoyer"), ws, "tortue_depart");

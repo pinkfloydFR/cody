@@ -85,6 +85,10 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
 - Sous la scène : « Exécuter » (joue le départ affiché tant qu'il n'a pas été joué, sinon en tire un
   nouveau : variable `neuf`), « Configuration » (nouveau départ ; « Réinitialiser » au traçage),
   « Recommencer le niveau » (efface le programme après confirmation, garde les étoiles).
+- Puis **pas à pas** : « Pause » / « Lecture » (un seul bouton, grisé hors exécution) et « Action
+  suivante » (lance le programme en pause si rien ne tourne ; joue un bloc au traçage, une action à la
+  manutention, puis surligne la suivante). Vitesse à crans 0,1× à 4× puis « max » (`A.vitesse`,
+  affichée à côté, retenue : `cody-vitesse`) ; 1× = 6 pas par image (traçage), 420 ms par action.
 - « Ton programme » : « Supprimer les blocs grisés » (`A.boutonNettoyer`, un seul groupe d'événements,
   Ctrl+Z les rend). Manutention : colonnes 5/7, blocs à l'échelle 1/1,2 (1,1 au traçage).
 

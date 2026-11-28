@@ -300,10 +300,11 @@
   }
 
   /* ---------- Animation ---------- */
-  const DUREES = [0, 1100, 700, 420, 200, 0];
   /* L'élève lance lui-même l'animation et la règle : le curseur au maximum donne le résultat immédiat.
-     (Windows « effets d'animation » désactivés ne doit pas masquer les mouvements du bras.) */
-  const duree = () => DUREES[+$("vitesse").value];
+     (Windows « effets d'animation » désactivés ne doit pas masquer les mouvements du bras.)
+     Durée d'une action : 420 ms à 1× (A.vitesse : de 0,1× à 4×, puis « max » = 0). */
+  const facteur = A.vitesse($("vitesse"), $("vitesse-valeur"));
+  const duree = () => 420 / facteur();
   let niv = NIVEAUX[0], numNiv = 0, anim = null, vu = null, montre = null;
 
   /* État de la machine au lancement (place de la pince ou orientation des plateaux) : inconnu de
@@ -424,8 +425,59 @@
       surveiller(t - anim.rendu);
       anim.rendu = t;
     }
-    if (u >= 1) { vu = ev.etat; anim.i++; anim.t0 = null; releve(vu, anim.i); }
+    if (u >= 1) {
+      vu = ev.etat; anim.i++; anim.t0 = null; releve(vu, anim.i);
+      /* Pas à pas : une action jouée, on s'arrête en surlignant la suivante */
+      if (anim.etape) {
+        anim.etape = false;
+        if (anim.i >= anim.trace.length) { terminer(); return; }
+        ws.highlightBlock(anim.trace[anim.i].id);
+        enPause();
+        return;
+      }
+    }
     anim.demande = requestAnimationFrame(pas);
+  }
+
+  /* ---------- Pause, lecture, action suivante ---------- */
+  const direEnCours = () => (anim.autreDepart
+    ? dire("alerte", "Attention : le départ a changé", `Ton programme réussit sur le premier départ, mais échoue sur celui-ci. Observe-le. ${kit.enCours(pince)}`)
+    : dire("info", "Exécution en cours", kit.enCours(pince)));
+  function enPause() {
+    A.boutonPause($("pause"), "pause");
+    const ev = anim.trace[anim.i];
+    const action = !ev ? "" : `${anim.ecoule != null ? "Action en cours" : "Prochaine action"} : ${kit.libelle(ev)}. `;
+    dire(anim.autreDepart ? "alerte" : "info", anim.autreDepart ? "En pause · le départ a changé" : "En pause",
+      action + "« Action suivante » la joue, « Lecture » reprend.");
+  }
+  function basculerPause() {
+    if (!anim) return;
+    if (anim.pause) { reprendre(false); return; }
+    cancelAnimationFrame(anim.demande);
+    anim.pause = true;
+    anim.etape = false;
+    /* Arrêt au milieu d'un mouvement : on retient où il en était */
+    anim.ecoule = anim.t0 === null ? null : performance.now() - anim.t0;
+    enPause();
+  }
+  /* etape : jouer une seule action puis se remettre en pause */
+  function reprendre(etape) {
+    cancelAnimationFrame(anim.demande);
+    if (anim.ecoule != null && anim.t0 !== null) anim.t0 = performance.now() - anim.ecoule;
+    anim.ecoule = null;
+    anim.rendu = undefined;
+    anim.pause = etape;
+    anim.etape = etape;
+    A.boutonPause($("pause"), etape ? "pause" : "lecture");
+    if (!etape) {
+      direEnCours();
+      if (!duree()) { terminer(); return; }
+    }
+    anim.demande = requestAnimationFrame(pas);
+  }
+  function suivant() {
+    if (anim) reprendre(true);
+    else lancer(undefined, true);
   }
 
   const dire = (etat, titre, detail, note) => A.verdict($("verdict"), { etat, titre, detail, note });
@@ -438,11 +490,13 @@
     ws.highlightBlock(null);
     A.marquerErreur(ws, null);
     A.boutonExecuter($("lancer"), false);
+    A.boutonPause($("pause"), null);
   }
   function reinitialiser() { arreter(); montrer(); }
 
-  /* « impose » : départ à jouer à la place d'un nouveau tirage */
-  function lancer(impose) {
+  /* « impose » : départ à jouer à la place d'un nouveau tirage ; « pasAPas » : jouer la première
+     action puis se mettre en pause (bouton « Action suivante ») */
+  function lancer(impose, pasAPas) {
     if (anim) { reinitialiser(); dire("info", "Programme arrêté", ""); return; }
     reinitialiser();
     const prog = programme();
@@ -462,9 +516,10 @@
     montrer();
     anim = { bilan, resultat, autreDepart, prog, trace: resultat.trace, i: 0, t0: null, demande: 0 };
     A.boutonExecuter($("lancer"), true);
-    if (autreDepart) dire("alerte", "Attention : le départ a changé", `Ton programme réussit sur le premier départ, mais échoue sur celui-ci. Observe-le. ${kit.enCours(pos)}`);
-    else dire("info", "Exécution en cours", kit.enCours(pos));
-    if (duree()) anim.demande = requestAnimationFrame(pas);
+    A.boutonPause($("pause"), "lecture");
+    direEnCours();
+    if (pasAPas) reprendre(true);
+    else if (duree()) anim.demande = requestAnimationFrame(pas);
     else terminer();
   }
 
@@ -617,6 +672,8 @@
 
   const redessiner = () => { if (!anim) { scene(kit.fixe(vu)); dessinerObjectif(montre); } };
   $("lancer").addEventListener("click", () => lancer());
+  $("pause").addEventListener("click", basculerPause);
+  $("suivant").addEventListener("click", suivant);
   $("effacer").addEventListener("click", () => { tirerPince(); tirerDepart(); neuf = true; reinitialiser(); attente(); });
   A.boutonCopier($("copier"), $("code-python"));
   A.boutonNettoyer($("nettoyer"), ws, "manut_depart");
