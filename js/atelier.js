@@ -286,10 +286,41 @@
     return b;
   }
 
-  /* Niveaux regroupés (champ « groupe ») : un menu déroulant par groupe ; sinon une rangée de boutons */
+  /* Un menu déroulant de niveaux : bouton court (« nomCourt »), nom et score en tête du menu ouvert */
+  function menuNiveaux(nom, nomCourt, indices, niveaux, courant, notes, ouvrir, classe) {
+    const menu = creer("details", classe ? `menu ${classe}` : "menu"), titre = creer("summary"), liste = creer("div", "menu-liste");
+    menu.name = "niveaux"; /* un seul menu ouvert à la fois */
+    const ici = indices.includes(courant);
+    if (ici) menu.classList.add("menu-courant");
+    const gagnees = indices.reduce((t, i) => t + (notes[i] || 0), 0);
+    const complet = ici ? `${nom} · niveau ${courant + 1}` : nom, score = `★ ${gagnees}/${indices.length * 3}`;
+    titre.append(nomCourt);
+    titre.title = `${complet} (${score})`;
+    titre.setAttribute("aria-label", `${complet}, score ${gagnees} sur ${indices.length * 3}`);
+    const tete = creer("div", "menu-tete");
+    tete.append(creer("span", "menu-groupe", complet), creer("span", "menu-score", score));
+    liste.append(tete);
+    liste.append(...indices.map((i) => boutonNiveau(niveaux[i], i, courant, notes, (k) => { menu.open = false; ouvrir(k); }, true)));
+    menu.append(titre, liste);
+    return menu;
+  }
+
+  /* Niveaux regroupés (champ « groupe ») : un menu déroulant par groupe ; sinon une rangée de boutons,
+     doublée de menus de 5 niveaux (« 1–5 »…) qui la remplacent sur les écrans peu hauts (CSS, tablette) */
   function boutonsNiveaux(nav, niveaux, courant, notes, ouvrir) {
     if (!niveaux[0].groupe) {
-      nav.replaceChildren(...niveaux.map((n, i) => boutonNiveau(n, i, courant, notes, ouvrir, false)));
+      const rangee = niveaux.map((n, i) => {
+        const b = boutonNiveau(n, i, courant, notes, ouvrir, false);
+        b.classList.add("niv-rangee");
+        return b;
+      });
+      const menus = [];
+      for (let d = 0; d < niveaux.length; d += 5) {
+        const indices = niveaux.slice(d, d + 5).map((_, k) => d + k), f = indices[indices.length - 1] + 1;
+        menus.push(menuNiveaux(`Niveaux ${d + 1} à ${f}`, creer("span", "menu-nom", `${d + 1}–${f}`),
+          indices, niveaux, courant, notes, ouvrir, "menu-reduit"));
+      }
+      nav.replaceChildren(...rangee, ...menus);
       return;
     }
     const groupes = new Map();
@@ -298,26 +329,11 @@
       groupes.get(n.groupe).push(i);
     });
     /* Bouton court « LVL1 », « LVL2 »… (place dans la barre, demande de l'enseignant) ;
-       le nom du groupe et le score sont en tête du menu ouvert */
+       « LVL » masqué sur les écrans peu hauts (tablette) : il ne reste que le numéro (CSS, .lvl) */
     nav.replaceChildren(...[...groupes].map(([nom, indices], g) => {
-      const menu = creer("details", "menu"), titre = creer("summary"), liste = creer("div", "menu-liste");
-      menu.name = "niveaux"; /* un seul menu ouvert à la fois */
-      const ici = indices.includes(courant);
-      if (ici) menu.classList.add("menu-courant");
-      const gagnees = indices.reduce((t, i) => t + (notes[i] || 0), 0);
-      const complet = ici ? `${nom} · niveau ${courant + 1}` : nom, score = `★ ${gagnees}/${indices.length * 3}`;
-      /* « LVL » masqué sur les écrans peu hauts (tablette) : il ne reste que le numéro (CSS, .lvl) */
       const nomCourt = creer("span", "menu-nom");
       nomCourt.append(creer("span", "lvl", "LVL"), `${g + 1}`);
-      titre.append(nomCourt);
-      titre.title = `${complet} (${score})`;
-      titre.setAttribute("aria-label", `${complet}, score ${gagnees} sur ${indices.length * 3}`);
-      const tete = creer("div", "menu-tete");
-      tete.append(creer("span", "menu-groupe", complet), creer("span", "menu-score", score));
-      liste.append(tete);
-      liste.append(...indices.map((i) => boutonNiveau(niveaux[i], i, courant, notes, (k) => { menu.open = false; ouvrir(k); }, true)));
-      menu.append(titre, liste);
-      return menu;
+      return menuNiveaux(nom, nomCourt, indices, niveaux, courant, notes, ouvrir);
     }));
   }
 

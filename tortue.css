@@ -49,6 +49,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 /* Menus de niveaux (manutention) */
 .niv.niv-intro{width:auto;padding:0 16px}
 .niv[hidden]{display:none}
+.menu-reduit{display:none} /* menus de niveaux du traçage : écrans peu hauts seulement */
 .barre{position:relative;z-index:30}
 .menu{position:relative}
 .menu summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:2.75rem;padding:0 16px;border:1px solid #46556b;border-radius:6px;color:#fff;font-weight:700;cursor:pointer}
@@ -260,6 +261,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
   .niveaux{gap:4px}
   .niv{width:2.4rem;font-size:15px}
   .lvl{display:none} /* menus de niveaux : « 1 », « 2 »… au lieu de « LVL1 » */
+  .niv-rangee{display:none} /* traçage : 13 boutons -> menus « 1–5 », « 6–10 », « 11–13 » */
+  .menu-reduit{display:block}
   .niveaux .menu summary{min-width:3.4rem;justify-content:center}
   .niv.niv-intro{padding:0 12px}
   .outils-export{gap:5px}
