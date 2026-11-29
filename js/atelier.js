@@ -320,12 +320,12 @@
   /* Bouton qui efface : un premier clic demande confirmation (4 s), le second agit.
      Rend la fonction qui annule la demande (à appeler en changeant de niveau). */
   function boutonConfirmer(bouton, action) {
-    const texte = bouton.querySelector("span"), normal = texte.textContent;
+    const texte = bouton.querySelector("span"), normal = texte.innerHTML; /* garde « .long » */
     let attente = 0;
     const annuler = () => {
       clearTimeout(attente);
       attente = 0;
-      texte.textContent = normal;
+      texte.innerHTML = normal;
       bouton.classList.remove("a-confirmer");
     };
     bouton.addEventListener("click", () => {
