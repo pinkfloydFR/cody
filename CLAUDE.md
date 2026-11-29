@@ -12,7 +12,8 @@ Reeborg's World. Décision : un widget Blockly maison intégré à PlayTP, prév
 ## Fichiers
 
 ```
-index.html, manutention.html   ateliers Traçage et Manutention (onglets = simples liens ;
+index.html                     accueil : choix de l'atelier, étoiles gagnées (js/accueil.js, sans Blockly)
+tracage.html, manutention.html ateliers Traçage et Manutention (bouton « Menu » = lien vers l'accueil ;
                                aucun JS ni style inline : CSP de PlayTP)
 vue.html                       vue 3D seule pour un second écran (js/vue-ecran.js)
 tortue.css                     styles (« atelier technique », sombre par défaut / clair)
@@ -39,7 +40,7 @@ docs/captures/                 images du `README.md` ; docs/superpowers/ : desig
                                docs/essais/ : essais 3D jetables (three.js depuis Internet)
 ```
 
-Hors ligne : ouvrir `index.html`, ou `python -m http.server` dans le dossier.
+Hors ligne : ouvrir `index.html` (accueil), ou `python -m http.server` dans le dossier.
 Dépôt **public** : n'y mettre ni adresse IP, ni nom de domaine privé, ni mot de passe.
 Les solutions (`prog` des niveaux) sont dans le JS envoyé au navigateur : rien n'est secret.
 
@@ -64,7 +65,9 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
   majuscules (champ `verbe`), tutoiement.
 - **Thème sombre par défaut** (28/11/2026) : bouton clair / sombre dans la barre (`changerTheme`, clé
   `cody-theme`, commune aux deux ateliers et à `vue.html`) ; `A.sombre` imite un MediaQueryList.
-- **Barre du haut** (52 px) : « Cody » et version, onglets, logo Python (code, avec Copier), boutons
+- **Accueil** du site (`index.html`, 29/11/2026) : deux cartes (Traçage, Manutention) avec dessin, phrase
+  et étoiles gagnées. Le traçage s'appelait `index.html` avant (devenu `tracage.html`).
+- **Barre du haut** (52 px) : « Cody » et version, bouton « Menu » (retour à l'accueil), logo Python (code, avec Copier), boutons
   **PDF**, **Prof**, thème, puis « Aide » et les niveaux (rangée au traçage ; à la manutention, un menu
   par groupe « LVL1 »… avec nom du groupe et étoiles gagnées). Sur l'accueil, aucun niveau en avant.
 - **Accueil** (`#intro`, première visite : `tortue-intro-vue`, `manut-intro-vue`) : très court, car

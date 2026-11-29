@@ -36,11 +36,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 @keyframes maj{50%{background:#f2b633;color:var(--barre)}}
 .titre-maj:hover{animation:none;background:#f2b633;color:var(--barre)}
 .titre-maj:hover .version,.titre-maj:hover .maj-texte{color:var(--barre)}
-.onglets{display:flex;gap:2px}
-.onglets a{display:flex;align-items:center;padding:0 18px;min-height:2.75rem;color:#c4cedb;text-decoration:none;
-  font-weight:700;border-bottom:4px solid transparent;border-top:4px solid transparent}
-.onglets a:hover{color:#fff;background:#273243}
-.onglets a[aria-current=page]{color:#fff;border-bottom-color:#5fc8d4;background:#273243}
+.btn-menu{display:flex;align-items:center;gap:8px;align-self:center;min-height:2.75rem;padding:0 14px;border:1px solid #46556b;border-radius:6px;
+  color:#fff;font-weight:700;text-decoration:none}
+.btn-menu:hover{border-color:#9fb2cb;background:#273243}
+.btn-menu svg{width:22px;height:22px;fill:none}
 .niveaux{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;align-self:center;padding:4px 0}
 .niv{display:grid;justify-items:center;align-content:center;gap:3px;width:2.75rem;height:2.75rem;border-radius:6px;
   border:1px solid #46556b;background:transparent;color:#fff;font-weight:700;cursor:pointer;line-height:1;padding:0}
@@ -256,7 +255,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 @media (min-width:1001px) and (max-height:900px){
   /* Barre du haut sur une seule ligne en 1280 px : espacements resserrés */
   .barre{gap:4px 10px;padding:0 10px}
-  .onglets a{padding:0 12px}
+  .btn-menu{padding:0 10px;gap:6px}
   .menu summary{padding:0 10px;gap:6px}
   .niveaux{gap:4px}
   .niv{width:2.4rem;font-size:15px}
@@ -313,6 +312,32 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
   .zone-blocs{height:480px}
   .carte-travail>.plateau{flex:none;height:70vw}
 }
+
+/* Page d'accueil du site (index.html) : choix de l'atelier */
+.accueil{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
+.accueil-titre{font-size:32px}
+.accueil-chapeau{margin:8px 0 28px;color:var(--doux);font-size:19px}
+.ateliers{display:grid;grid-template-columns:repeat(2,minmax(0,22rem));gap:24px;justify-content:center;width:100%}
+.atelier-carte{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 18px 20px;background:var(--carte);color:var(--ink);
+  border:1px solid var(--trait);border-top:6px solid var(--accent-plein);border-radius:12px;text-decoration:none;
+  transition:transform .15s,border-color .15s,box-shadow .15s}
+.atelier-carte:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.atelier-image{width:100%;height:auto;margin-bottom:4px}
+.atelier-nom{font-size:26px;font-weight:700}
+.atelier-texte{color:var(--doux);font-size:17px;line-height:1.4;min-height:2.8em}
+.atelier-score{margin-top:4px;padding:3px 12px;border-radius:999px;background:var(--fond2);border:1px solid var(--trait);font-size:15px;font-weight:700;color:var(--accent)}
+.ai-fond{fill:var(--fond2)}
+.ai-grille{stroke:var(--trait);stroke-width:1}
+.ai-trait{fill:none;stroke:var(--accent);stroke-width:4;stroke-linejoin:round}
+.ai-crayon{fill:#e5a50a}
+.ai-mine{fill:var(--ink)}
+.ai-tapis{fill:#8995a8}
+.ai-caisse-b{fill:#2f6fb5}.ai-caisse-r{fill:#c0392b}.ai-caisse-j{fill:#d4a017}
+.ai-bras,.ai-socle{fill:#e5a50a}
+.ai-bras-trait{stroke:#e5a50a;stroke-width:10;stroke-linecap:round}
+.ai-pince{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+@media (max-width:700px){.ateliers{grid-template-columns:minmax(0,22rem)}}
+@media (max-height:700px){.accueil-titre{font-size:26px}.accueil-chapeau{margin-bottom:16px}.atelier-image{max-height:110px}}
 
 /* Page d'accueil (première visite) : courte, rien qui fasse peur */
 .jeu[hidden],.intro[hidden]{display:none}

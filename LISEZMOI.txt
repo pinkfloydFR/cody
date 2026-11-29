@@ -1,6 +1,6 @@
 Maquette « Cody » pour PlayTP — tout fonctionne hors ligne.
 
-Ouvrir : double-cliquer sur index.html (Chrome, Edge ou Firefox).
+Ouvrir : double-cliquer sur index.html (accueil : choix de l'atelier) (Chrome, Edge ou Firefox).
 Ou, pour la tester sur le réseau du lycée :  python -m http.server 8000  dans ce dossier,
 puis http://<adresse-du-serveur>:8000/
 

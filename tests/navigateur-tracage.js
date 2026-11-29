@@ -1,4 +1,4 @@
-/* À évaluer dans la page index.html (console ou outil de test).
+/* À évaluer dans la page tracage.html (console ou outil de test).
    Construit la solution de chaque niveau en blocs, l'exécute à vitesse maximale et relève le verdict. */
 (async () => {
   /* Un onglet masqué suspend requestAnimationFrame : on le remplace pendant le test */
