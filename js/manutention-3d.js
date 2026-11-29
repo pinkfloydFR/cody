@@ -123,13 +123,16 @@ function plaque(texte, l = 1.1, rapport = .3125) {
   return [new T.PlaneGeometry(l, l * rapport), new T.MeshStandardMaterial({ map: t, roughness: .6 })];
 }
 /* Nom peint à plat (dessus d'un plateau ou d'un capot) : peinture claire usée, le plus grand possible ;
-   un mot long (« ENTRÉE ») est réduit pour tenir dans le carré. Lisible depuis la caméra (haut = nord). */
+   un mot long (« ENTRÉE ») est réduit pour tenir dans le carré ; « \n » pour plusieurs lignes. Lisible depuis la caméra (haut = nord). */
 function marquage(texte, l, parent = monde) {
   const t = texture(512, 512, (g, w, h) => {
+    /* « \n » : plusieurs lignes (« ENTRÉE\nOUEST »), toutes à la même taille */
+    const lignes = texte.split("\n");
     g.font = "700 400px Luciole, sans-serif";
-    const taille = Math.min(400, Math.floor(400 * 470 / g.measureText(texte).width));
+    const large = Math.max(...lignes.map((t) => g.measureText(t).width));
+    const taille = Math.min(400, Math.floor(400 * 470 / large), Math.floor(450 / (lignes.length * 1.05)));
     g.fillStyle = "rgba(226,228,220,.82)"; g.font = `700 ${taille}px Luciole, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText(texte, w / 2, h / 2 + taille * .05);
+    lignes.forEach((t, i) => g.fillText(t, w / 2, h / 2 + (i - (lignes.length - 1) / 2) * taille * 1.05 + taille * .05));
     g.globalCompositeOperation = "destination-out";
     grain(g, w, h, 2500, .5, 3);
   });
@@ -245,6 +248,7 @@ function tapis(x0, x1, nom) {
   }
   for (let x = x0 + .25; x <= x1; x += 2.1) for (const z of [-.8, .8]) pied(x, z, .45);
   for (const x of [x0, x1]) cyl(.17, 1.7, CLAIR, x, .5, 0).rotation.x = Math.PI / 2;
+  /* Étiquette gardée : les capots du bras sont au bord de l'image, souvent coupés */
   objet(...plaque(nom, 1.8), nom === "ENTRÉE" ? x1 - 1.1 : x0 + 1.1, .18, 1.12);
 }
 tapis(-11.4, -4.15, "ENTRÉE");

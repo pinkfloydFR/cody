@@ -184,14 +184,20 @@ const danger = (rx, ry) => texture(256, 256, (g, l, h) => {
 }, rx, ry);
 const peint = (rx, ry) => new T.MeshStandardMaterial({ map: danger(rx, ry), roughness: .75 });
 
+/* Étiquettes qui répètent un nom déjà peint sur un capot : désactivées le 29/11/2026 (essai de
+   l'enseignant), code gardé. Remettre à true pour les réafficher. */
+const ETIQUETTES_DOUBLEES = false;
 /* Nom peint à plat (dessus d'un plateau ou d'un capot) : peinture claire usée, le plus grand possible ;
-   un mot long (« ENTRÉE ») est réduit pour tenir dans le carré. Lisible depuis la caméra (haut = nord). */
+   un mot long (« ENTRÉE ») est réduit pour tenir dans le carré ; « \n » pour plusieurs lignes. Lisible depuis la caméra (haut = nord). */
 function marquage(texte, l, parent = monde) {
   const t = texture(512, 512, (g, w, h) => {
+    /* « \n » : plusieurs lignes (« ENTRÉE\nOUEST »), toutes à la même taille */
+    const lignes = texte.split("\n");
     g.font = "700 400px Luciole, sans-serif";
-    const taille = Math.min(400, Math.floor(400 * 470 / g.measureText(texte).width));
+    const large = Math.max(...lignes.map((t) => g.measureText(t).width));
+    const taille = Math.min(400, Math.floor(400 * 470 / large), Math.floor(450 / (lignes.length * 1.05)));
     g.fillStyle = "rgba(226,228,220,.82)"; g.font = `700 ${taille}px Luciole, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText(texte, w / 2, h / 2 + taille * .05);
+    lignes.forEach((t, i) => g.fillText(t, w / 2, h / 2 + (i - (lignes.length - 1) / 2) * taille * 1.05 + taille * .05));
     g.globalCompositeOperation = "destination-out";
     grain(g, w, h, 2500, .5, 3);
   });
@@ -252,8 +258,10 @@ for (const [poste, p] of Object.entries(postes)) {
     for (let z = -.85; z <= .86; z += .21) bloc(.05, 1.15, .17, CAOUTCHOUC, x - .92, 1.25, z, g);
     /* Nom du tapis peint sur le toit, posé dans le monde (pas tourné avec le tapis) : lisible de face */
     const [dx, dz] = au(DIR[p.dir], x);
-    marquage(p.nom || "ENTRÉE", 1.7).position.set(enX(p.cran) + dx, 2.152, dz);
-    nomsCapot(p.nom || "ENTRÉE", 1.2, g, 1.2, 1.115, x + .915, 1, x);
+    /* Entrée à l'ouest : « OUEST » dessous, les blocs parlent de « face à l'ouest » */
+    const nom = p.nom || (p.dir === "O" ? "ENTRÉE\nOUEST" : "ENTRÉE");
+    marquage(nom, 1.7).position.set(enX(p.cran) + dx, 2.152, dz);
+    nomsCapot(nom, 1.2, g, 1.2, 1.115, x + .915, 1, x);
   }
 }
 
@@ -269,14 +277,18 @@ function panneau(texte, x, y, z, l, entree) {
   p.position.set(x, y, z); p.rotation.x = -.45; monde.add(p);
 }
 if (rail) {
-  panneau("ENTRÉE", -12.4, .6, 1.9, 3.6, true);
-  for (const nom of ["A", "B", "C"]) panneau(nom, enX(postes[nom].cran), 3.15, -8.6, 3.8);
-  panneau("D", 12.4, .75, 2.0, 3.8);
+  if (ETIQUETTES_DOUBLEES) {
+    panneau("ENTRÉE", -12.4, .6, 1.9, 3.6, true);
+    for (const nom of ["A", "B", "C"]) panneau(nom, enX(postes[nom].cran), 3.15, -8.6, 3.8);
+    panneau("D", 12.4, .75, 2.0, 3.8);
+  }
   panneau("ATTENTE", 2.55, .45, 4.7, 2.3);
 } else {
-  panneau("ENTRÉE · OUEST", -7.2, .45, 1.65, 3.5, true);
-  panneau("NORD", 0, 2.75, -8.4, 2.3);
-  panneau("EST", 7.2, .45, 1.65, 2.1);
+  if (ETIQUETTES_DOUBLEES) {
+    panneau("ENTRÉE · OUEST", -7.2, .45, 1.65, 3.5, true);
+    panneau("NORD", 0, 2.75, -8.4, 2.3);
+    panneau("EST", 7.2, .45, 1.65, 2.1);
+  }
   panneau("SUD", 2.1, .45, 6.4, 2.1);
 }
 

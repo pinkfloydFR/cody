@@ -158,8 +158,8 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
   justes. Erreur : arrêt et bloc fautif ; 500 instructions max. `executer()` calcule la trace,
   l'interface l'anime.
 - La 3D reçoit les mêmes « vues » que le 2D ; 2D de secours si WebGL échoue ou avec `?2d`.
-- **Second écran** : bouton (deux moniteurs) en haut à gauche de la scène, masqué seulement si
-  `getScreenDetails()` (autorisé) ne voit qu'un écran (`screen.isExtended` ment dans Brave). Ouvre
+- **Second écran** : bouton (deux moniteurs) en haut à gauche de la scène, masqué sur tablette
+  (`pointer: coarse` et `hover: none`) ou si `getScreenDetails()` (autorisé) ne voit qu'un écran (`screen.isExtended` ment dans Brave). Ouvre
   `vue.html` sur l'autre écran (autorisation « gestion des fenêtres » ; sinon fenêtre à déplacer,
   1280 x 720 sous Firefox) ; vues par postMessage (`init`, `vue`), encart « Ramener la vue ici »,
   « Plein écran ». Fermer la fenêtre ramène la vue.
@@ -243,6 +243,10 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
 - **Noms peints** (`marquage`, recopiée dans les trois) : numéro sur les plateaux de pile, nom du tapis sur le
   toit de chaque capot (29/11/2026) ; posés dans le monde, lisibles depuis la caméra. Aussi debout sur les murs
   des capots (`nomsCapot`) et « ATTENTE » sur la table d'attente du rail. Pas sur ce qui a déjà un dessin.
+  `
+` = plusieurs lignes : entrée des pivots « ENTRÉE / OUEST ». Panneaux qui répètent un nom peint :
+  désactivés par `ETIQUETTES_DOUBLEES = false` (tri, pivot, rail ; code gardé, essai). Gardés : SUD, ATTENTE,
+  PLATEAU, et ceux du bras (capots au bord de l'image).
 - Une scène n'est créée qu'à la première ouverture d'un niveau de sa machine (`moteur(nom)`).
 - `Commun3D.fusionner(racine, mobiles)` fusionne les pièces fixes (une par matière) en fin de `creer`,
   et chaque caisse. **Toute nouvelle pièce qui bouge doit être ajoutée à `mobiles`** (sinon elle est

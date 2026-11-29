@@ -243,14 +243,20 @@ function plateau(x, angle, numero) {
   return g;
 }
 
+/* Étiquettes qui répètent un nom déjà peint sur un capot : désactivées le 29/11/2026 (essai de
+   l'enseignant), code gardé. Remettre à true pour les réafficher. */
+const ETIQUETTES_DOUBLEES = false;
 /* Nom peint à plat (dessus d'un plateau ou d'un capot) : peinture claire usée, le plus grand possible ;
-   un mot long (« ENTRÉE ») est réduit pour tenir dans le carré. Lisible depuis la caméra (haut = nord). */
+   un mot long (« ENTRÉE ») est réduit pour tenir dans le carré ; « \n » pour plusieurs lignes. Lisible depuis la caméra (haut = nord). */
 function marquage(texte, l, parent = monde) {
   const t = texture(512, 512, (g, w, h) => {
+    /* « \n » : plusieurs lignes (« ENTRÉE\nOUEST »), toutes à la même taille */
+    const lignes = texte.split("\n");
     g.font = "700 400px Luciole, sans-serif";
-    const taille = Math.min(400, Math.floor(400 * 470 / g.measureText(texte).width));
+    const large = Math.max(...lignes.map((t) => g.measureText(t).width));
+    const taille = Math.min(400, Math.floor(400 * 470 / large), Math.floor(450 / (lignes.length * 1.05)));
     g.fillStyle = "rgba(226,228,220,.82)"; g.font = `700 ${taille}px Luciole, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText(texte, w / 2, h / 2 + taille * .05);
+    lignes.forEach((t, i) => g.fillText(t, w / 2, h / 2 + (i - (lignes.length - 1) / 2) * taille * 1.05 + taille * .05));
     g.globalCompositeOperation = "destination-out";
     grain(g, w, h, 2500, .5, 3);
   });
@@ -298,10 +304,12 @@ for (const [nom, x, z] of [["ENTRÉE", -12.4, 0], ["C", 12.4, 0], ["A", P1, -7.8
 /* butoir de la voie d'attente */
 bloc(2.1, .75, .34, peint(5, 1), P1, .95, 8.0);
 
-panneau("ENTRÉE", -9.4, .34, 1.35);
-panneau("SORTIE C", 9.6, .34, 1.35);
-panneau("SORTIE A", P1, 3.0, -7.4);
-panneau("SORTIE B", P2, 3.0, -7.4);
+if (ETIQUETTES_DOUBLEES) {
+  panneau("ENTRÉE", -9.4, .34, 1.35);
+  panneau("SORTIE C", 9.6, .34, 1.35);
+  panneau("SORTIE A", P1, 3.0, -7.4);
+  panneau("SORTIE B", P2, 3.0, -7.4);
+}
 panneau("ATTENTE", P1 - 2.45, .45, 4.4, 2.4);
 
 

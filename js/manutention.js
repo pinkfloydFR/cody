@@ -747,7 +747,9 @@
      « Étendre » ; déjà constaté sur une autre appli) et n'existe pas dans Firefox. Le bouton est donc
      affiché sauf si getScreenDetails(), une fois l'autorisation accordée, ne voit qu'un écran. */
   let nbEcrans = null;
-  const deuxEcrans = () => window.screen.isExtended === true || nbEcrans !== 1;
+  /* Tablette (doigt comme pointeur principal, pas de survol) : pas de second écran, pas de bouton */
+  const tactile = matchMedia("(pointer: coarse) and (hover: none)").matches;
+  const deuxEcrans = () => !tactile && (window.screen.isExtended === true || nbEcrans !== 1);
   if ("isExtended" in window.screen) window.screen.addEventListener("change", basculer);
   (async () => {
     try {
