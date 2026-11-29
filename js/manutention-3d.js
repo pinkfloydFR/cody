@@ -124,7 +124,7 @@ function plaque(texte, l = 1.1, rapport = .3125) {
 }
 /* Nom peint à plat (dessus d'un plateau ou d'un capot) : peinture claire usée, le plus grand possible ;
    un mot long (« ENTRÉE ») est réduit pour tenir dans le carré. Lisible depuis la caméra (haut = nord). */
-function marquage(texte, l) {
+function marquage(texte, l, parent = monde) {
   const t = texture(512, 512, (g, w, h) => {
     g.font = "700 400px Luciole, sans-serif";
     const taille = Math.min(400, Math.floor(400 * 470 / g.measureText(texte).width));
@@ -133,10 +133,16 @@ function marquage(texte, l) {
     g.globalCompositeOperation = "destination-out";
     grain(g, w, h, 2500, .5, 3);
   });
-  const m = objet(new T.PlaneGeometry(l, l), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, depthWrite: false }), 0, 0, 0);
+  const m = objet(new T.PlaneGeometry(l, l), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, depthWrite: false }), 0, 0, 0, parent);
   m.castShadow = false;
   m.rotation.x = -Math.PI / 2;
   return m;
+}
+/* Même nom peint debout sur les murs extérieurs d'un capot (repère du capot : murs latéraux en z = ±zMur,
+   mur du fond en x = xFond, tourné vers sensFond = ±1) */
+function nomsCapot(texte, l, parent, y, zMur, xFond, sensFond, xMurs = 0) {
+  for (const [z, r] of [[zMur, 0], [-zMur, Math.PI]]) { const m = marquage(texte, l, parent); m.rotation.set(0, r, 0); m.position.set(xMurs, y, z); }
+  const m = marquage(texte, l, parent); m.rotation.set(0, sensFond * Math.PI / 2, 0); m.position.set(xFond, y, 0);
 }
 
 const L = 1.85, H = 1.1, P = 1.5;
@@ -245,7 +251,7 @@ tapis(-11.4, -4.15, "ENTRÉE");
 tapis(4.15, 11.4, "SORTIE");
 
 /* Capots : les caisses suivantes sont cachées, comme dans l'exercice */
-function capot(x, sens) {
+function capot(x, sens, nom) {
   const G = metal(acier("#4a5666"), .55, .5);
   bloc(2.3, .22, 2.2, G, x, 2.35, 0);
   bloc(2.3, 1.8, .14, G, x, 1.45, 1.04);
@@ -253,9 +259,10 @@ function capot(x, sens) {
   bloc(.14, 1.8, 2.2, G, x - sens * 1.08, 1.45, 0);
   bloc(2.32, .18, 2.22, peint(5, 1), x, 2.16, 0);
   for (let z = -.85; z <= .86; z += .21) bloc(.05, 1.35, .17, CAOUTCHOUC, x + sens * 1.12, 1.4, z).rotation.z = sens * .03;
+  nomsCapot(nom, 1.4, monde, 1.3, 1.115, x - sens * 1.155, -sens, x);
 }
-capot(-10.5, 1);
-capot(10.5, -1);
+capot(-10.5, 1, "ENTRÉE");
+capot(10.5, -1, "SORTIE");
 /* Nom du tapis peint sur le toit du capot */
 marquage("ENTRÉE", 2.1).position.set(-10.5, 2.462, 0);
 marquage("SORTIE", 2.1).position.set(10.5, 2.462, 0);

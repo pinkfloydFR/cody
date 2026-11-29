@@ -241,7 +241,8 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
 
 - Les trois rendus **recopient matières et caisses** : reporter toute retouche dans les trois fichiers.
 - **Noms peints** (`marquage`, recopiée dans les trois) : numéro sur les plateaux de pile, nom du tapis sur le
-  toit de chaque capot (29/11/2026) ; posés dans le monde, lisibles depuis la caméra.
+  toit de chaque capot (29/11/2026) ; posés dans le monde, lisibles depuis la caméra. Aussi debout sur les murs
+  des capots (`nomsCapot`) et « ATTENTE » sur la table d'attente du rail. Pas sur ce qui a déjà un dessin.
 - Une scène n'est créée qu'à la première ouverture d'un niveau de sa machine (`moteur(nom)`).
 - `Commun3D.fusionner(racine, mobiles)` fusionne les pièces fixes (une par matière) en fin de `creer`,
   et chaque caisse. **Toute nouvelle pièce qui bouge doit être ajoutée à `mobiles`** (sinon elle est

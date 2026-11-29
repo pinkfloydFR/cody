@@ -186,7 +186,7 @@ const peint = (rx, ry) => new T.MeshStandardMaterial({ map: danger(rx, ry), roug
 
 /* Nom peint à plat (dessus d'un plateau ou d'un capot) : peinture claire usée, le plus grand possible ;
    un mot long (« ENTRÉE ») est réduit pour tenir dans le carré. Lisible depuis la caméra (haut = nord). */
-function marquage(texte, l) {
+function marquage(texte, l, parent = monde) {
   const t = texture(512, 512, (g, w, h) => {
     g.font = "700 400px Luciole, sans-serif";
     const taille = Math.min(400, Math.floor(400 * 470 / g.measureText(texte).width));
@@ -195,10 +195,16 @@ function marquage(texte, l) {
     g.globalCompositeOperation = "destination-out";
     grain(g, w, h, 2500, .5, 3);
   });
-  const m = objet(new T.PlaneGeometry(l, l), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, depthWrite: false }), 0, 0, 0);
+  const m = objet(new T.PlaneGeometry(l, l), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, depthWrite: false }), 0, 0, 0, parent);
   m.castShadow = false;
   m.rotation.x = -Math.PI / 2;
   return m;
+}
+/* Même nom peint debout sur les murs extérieurs d'un capot (repère du capot : murs latéraux en z = ±zMur,
+   mur du fond en x = xFond, tourné vers sensFond = ±1) */
+function nomsCapot(texte, l, parent, y, zMur, xFond, sensFond, xMurs = 0) {
+  for (const [z, r] of [[zMur, 0], [-zMur, Math.PI]]) { const m = marquage(texte, l, parent); m.rotation.set(0, r, 0); m.position.set(xMurs, y, z); }
+  const m = marquage(texte, l, parent); m.rotation.set(0, sensFond * Math.PI / 2, 0); m.position.set(xFond, y, 0);
 }
 
 /* ---------- Tapis, construits vers l'est puis pivotés autour de leur cran ---------- */
@@ -220,6 +226,8 @@ for (const [poste, p] of Object.entries(postes)) {
     bloc(1.9, .18, 2.0, ACIER, PRISE, .52, 0, g);
     bloc(1.75, .02, 1.85, CAOUTCHOUC, PRISE, .626, 0, g);
     for (const dx of [-.78, .78]) for (const dz of [-.85, .85]) bloc(.16, .45, .16, SOMBRE, PRISE + dx, .225, dz, g);
+    const [dx, dz] = au(DIR[p.dir], PRISE);
+    marquage("ATTENTE", 1.6).position.set(enX(p.cran) + dx, .64, dz);
     continue;
   }
   const x1 = p.fin, l = x1 - DEBUT, m = (x1 + DEBUT) / 2, bande = bandeTex();
@@ -245,6 +253,7 @@ for (const [poste, p] of Object.entries(postes)) {
     /* Nom du tapis peint sur le toit, posé dans le monde (pas tourné avec le tapis) : lisible de face */
     const [dx, dz] = au(DIR[p.dir], x);
     marquage(p.nom || "ENTRÉE", 1.7).position.set(enX(p.cran) + dx, 2.152, dz);
+    nomsCapot(p.nom || "ENTRÉE", 1.2, g, 1.2, 1.115, x + .915, 1, x);
   }
 }
 

@@ -245,7 +245,7 @@ function plateau(x, angle, numero) {
 
 /* Nom peint à plat (dessus d'un plateau ou d'un capot) : peinture claire usée, le plus grand possible ;
    un mot long (« ENTRÉE ») est réduit pour tenir dans le carré. Lisible depuis la caméra (haut = nord). */
-function marquage(texte, l) {
+function marquage(texte, l, parent = monde) {
   const t = texture(512, 512, (g, w, h) => {
     g.font = "700 400px Luciole, sans-serif";
     const taille = Math.min(400, Math.floor(400 * 470 / g.measureText(texte).width));
@@ -254,13 +254,19 @@ function marquage(texte, l) {
     g.globalCompositeOperation = "destination-out";
     grain(g, w, h, 2500, .5, 3);
   });
-  const m = objet(new T.PlaneGeometry(l, l), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, depthWrite: false }), 0, 0, 0);
+  const m = objet(new T.PlaneGeometry(l, l), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, depthWrite: false }), 0, 0, 0, parent);
   m.castShadow = false;
   m.rotation.x = -Math.PI / 2;
   return m;
 }
+/* Même nom peint debout sur les murs extérieurs d'un capot (repère du capot : murs latéraux en z = ±zMur,
+   mur du fond en x = xFond, tourné vers sensFond = ±1) */
+function nomsCapot(texte, l, parent, y, zMur, xFond, sensFond, xMurs = 0) {
+  for (const [z, r] of [[zMur, 0], [-zMur, Math.PI]]) { const m = marquage(texte, l, parent); m.rotation.set(0, r, 0); m.position.set(xMurs, y, z); }
+  const m = marquage(texte, l, parent); m.rotation.set(0, sensFond * Math.PI / 2, 0); m.position.set(xFond, y, 0);
+}
 /* Capot au bout d'une voie, ouverture tournée vers la voie */
-function capot(x, z, angle) {
+function capot(x, z, angle, nom) {
   const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = angle; monde.add(g);
   const G = metal(acier("#4a5666"), .55, .5);
   bloc(1.9, .2, 2.2, G, 0, 2.2, 0, g);
@@ -268,6 +274,7 @@ function capot(x, z, angle) {
   bloc(.14, 1.75, 2.2, G, -.9, 1.35, 0, g);
   bloc(1.92, .18, 2.22, peint(5, 1), 0, 2.02, 0, g);
   for (let dz = -.85; dz <= .86; dz += .21) bloc(.05, 1.2, .17, CAOUTCHOUC, .93, 1.4, dz, g);
+  nomsCapot(nom, 1.35, g, 1.2, 1.115, -.975, -1);
 }
 function panneau(texte, x, y, z, l = 2.6) {
   objet(...plaque(texte, l), x, y, z).rotation.x = -.28;
@@ -282,10 +289,10 @@ tapis(P2, -1.75, P2, -7.6);             /* sortie B */
 tapis(P1, 1.75, P1, 7.85);              /* attente */
 const tournants = [plateau(P1, 0, 1), plateau(P2, 0, 2)];
 
-capot(-12.4, 0, 0);
-capot(12.4, 0, Math.PI);
-capot(P1, -7.8, -Math.PI / 2);
-capot(P2, -7.8, -Math.PI / 2);
+capot(-12.4, 0, 0, "ENTRÉE");
+capot(12.4, 0, Math.PI, "C");
+capot(P1, -7.8, -Math.PI / 2, "A");
+capot(P2, -7.8, -Math.PI / 2, "B");
 /* Nom de la voie peint sur le toit de chaque capot */
 for (const [nom, x, z] of [["ENTRÉE", -12.4, 0], ["C", 12.4, 0], ["A", P1, -7.8], ["B", P2, -7.8]]) marquage(nom, 1.8).position.set(x, 2.302, z);
 /* butoir de la voie d'attente */
