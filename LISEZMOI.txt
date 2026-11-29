@@ -8,4 +8,4 @@ Deux ateliers, par les onglets : Traçage et Manutention.
 La progression (scores, programmes) est gardée dans le navigateur.
 Blockly 13 (Apache 2.0) · police Luciole (licence dans fonts/).
 
-Déploiement Docker : voir README.md.
+Mise en ligne : par le portail des jeux (dépôt séparé), voir README.md.

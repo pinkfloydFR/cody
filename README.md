@@ -62,25 +62,13 @@ et sur l'idée du niveau « Tortue » de [**Blockly Games**](https://github.com/
 (Google, Apache 2.0), elle-même héritée de la tortue du langage Logo. Aucun code de Blockly Games
 n'est repris : les niveaux, les blocs, l'interpréteur et les ateliers sont écrits pour ce projet.
 
-## Lancer avec Docker
+## Mise en ligne
 
-Le fichier `docker-compose.yml` est prévu pour un serveur équipé de Traefik (réseau externe
-`traefik`) et ne publie aucun port. Copier `deploy/traefik-cody.exemple.yml` dans les règles de
-Traefik en y mettant le nom de domaine, puis :
+Cody n'a plus de déploiement propre : il est servi, avec les autres jeux de l'enseignant, par un portail
+commun (dépôt séparé, un seul conteneur nginx) qui copie les fichiers de ce dépôt et les sert sous
+`/tracage/` et `/manutention/`. Le bouton « Menu » (`index.html`) y ramène à la page des jeux.
 
-```sh
-docker compose up -d --build
-```
-
-Mise à jour d'une installation clonée : `./deploy/deployer.sh`.
-
-Pour un essai sans Traefik :
-
-```sh
-docker build -t cody . && docker run --rm -p 8099:80 cody
-```
-
-Sans Docker : `python -m http.server 8000` dans ce dossier.
+Sans serveur : ouvrir `index.html`, ou `python -m http.server 8000` dans ce dossier.
 
 ## Tests
 

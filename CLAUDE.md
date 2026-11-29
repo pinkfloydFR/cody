@@ -46,11 +46,16 @@ Les solutions (`prog` des niveaux) sont dans le JS envoyé au navigateur : rien 
 
 ## Déploiement
 
-Docker (`docker-compose.yml`, `Dockerfile`, nginx : en-têtes et CSP dans `deploy/nginx.conf`) ; l'image
-ne contient que les fichiers servis. **Aucun port publié** : Traefik seulement, avec **géoblocage et
-CrowdSec, rien d'autre** (demande de l'enseignant ; modèle `deploy/traefik-cody.exemple.yml`).
-Sur le serveur (ce clone) : `./deploy/deployer.sh` = pull, `version.txt` (« numéro commit », numéro =
-nombre de commits ; non versionné), reconstruction, attente de « healthy ».
+**Plus de Docker dans ce dépôt** (29/11/2026) : Cody est servi par le portail **mesjeux** (dépôt privé
+`pinkfloydFR/mesjeux`, cloné à côté de celui-ci sur le serveur), un seul conteneur nginx pour tous les jeux
+de l'enseignant. Son `Dockerfile` copie `tracage.html`, `manutention.html`, `vue.html`, `tortue.css`, `js/`,
+`fonts/`, `media/` et `version.txt` ; nginx les sert sous `/tracage/` et `/manutention/` (mêmes fichiers),
+et renvoie `/tracage/index.html` et `/manutention/index.html` vers la page des jeux : le bouton « Menu »
+(`href="index.html"`) y ramène sans changer ce dépôt. `index.html` (accueil à deux cartes) ne sert plus
+qu'hors ligne. Mettre à jour : `./deploy/deployer.sh` **dans le dossier mesjeux** (pull des dépôts,
+`version.txt` de Cody, reconstruction). En-têtes et CSP : `deploy/nginx.conf` de mesjeux.
+**Nouveau fichier servi** (page, dossier) : l'ajouter au `Dockerfile` de mesjeux. Les chemins doivent rester
+**relatifs**. Le `localStorage` est partagé avec les autres jeux du portail (même site) : préfixer les clés.
 
 - **Toujours à jour** : tout est servi en `Cache-Control: no-cache`. Le numéro s'affiche à côté de
   « Cody » (« v41 »). `surveillerVersion` (`atelier.js`) relit `version.txt` chaque minute : s'il change,
@@ -64,7 +69,7 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
   pas de décor enfantin. Police Luciole. Cible : PC en 1920×1080. Consignes : verbe à l'infinitif en
   majuscules (champ `verbe`), tutoiement.
 - **Thème sombre par défaut** (28/11/2026) : bouton clair / sombre dans la barre (`changerTheme`, clé
-  `cody-theme`, commune aux deux ateliers et à `vue.html`) ; `A.sombre` imite un MediaQueryList.
+  `cody-theme`, commune aux deux ateliers, à `vue.html` et à tout le portail mesjeux, qui la lit aussi) ; `A.sombre` imite un MediaQueryList.
 - **Accueil** du site (`index.html`, 29/11/2026) : deux cartes (Traçage, Manutention) avec dessin, phrase
   et étoiles gagnées. Le traçage s'appelait `index.html` avant (devenu `tracage.html`).
 - **Barre du haut** (52 px) : « Cody » et version, bouton « Menu » (retour à l'accueil), logo Python (code, avec Copier), boutons
