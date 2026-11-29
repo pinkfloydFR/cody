@@ -51,7 +51,7 @@ Les solutions (`prog` des niveaux) sont dans le JS envoyé au navigateur : rien 
 fichiers servis et sa CSP identiques à ceux de mesjeux.
 
 **Notre serveur** (29/11/2026) : Cody est servi par le portail **mesjeux** (dépôt privé
-`pinkfloydFR/mesjeux`, cloné à côté de celui-ci sur le serveur), un seul conteneur nginx pour tous les jeux
+`pinkfloydFR/mesjeux`, dont ce clone est un sous-dossier sur le serveur : `/home/docker/_BARO/mesjeux/cody`), un seul conteneur nginx pour tous les jeux
 de l'enseignant. Son `Dockerfile` copie `tracage.html`, `manutention.html`, `vue.html`, `tortue.css`, `js/`,
 `fonts/`, `media/` et `version.txt` ; nginx les sert sous `/tracage/` et `/manutention/` (mêmes fichiers),
 et renvoie `/tracage/index.html` et `/manutention/index.html` vers la page des jeux : le bouton « Menu »
