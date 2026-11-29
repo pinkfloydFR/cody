@@ -14,6 +14,9 @@ TYPE   Luciole partout (lisibilité, élèves dyslexiques), comme dans PlayTP.
   --ok:light-dark(#176b40,#66d49a);--ok-fond:light-dark(#e6f4ec,#13281e);
   --ko:light-dark(#a82d22,#ff9488);--ko-fond:light-dark(#fbeae8,#2f1a19)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Pas d'agrandissement automatique du texte (Chrome Android) : les blocs, en SVG, n'en ont pas ;
+   le texte devenait bien plus gros que les blocs sur tablette */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Luciole,system-ui,sans-serif;
   height:100vh;height:100dvh;display:flex;flex-direction:column} /* dvh : sans la barre d'adresse des tablettes */
@@ -253,19 +256,27 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
   .jeu{gap:8px;padding:8px}
   .carte-travail{padding:8px 12px;gap:6px}
   .carte-travail>.plateau{min-height:160px}
-  .consigne h2{font-size:20px}
-  .consigne>p{margin-top:2px}
-  .objectif{flex-basis:min(19rem,40%)}
-  .releve div{padding:3px 8px;gap:5px;font-size:15px}
+  .carte-tete{padding:6px 12px}
+  .carte-tete h2{font-size:15px}
+  .carte-tete .btn-nettoyer{font-size:13px}
+  .compteur{font-size:13px}
+  .consigne-ligne{gap:12px}
+  .niv-num{font-size:12px}
+  .consigne h2{font-size:18px}
+  .consigne>p{margin-top:2px;font-size:15px;line-height:1.35}
+  .objectif-pied{margin-top:3px;font-size:13px}
+  .objectif-pied .bareme{font-size:12px}
+  .objectif{flex-basis:min(15rem,32%)}
+  .releve div{padding:2px 8px;gap:5px;font-size:14px}
   .commandes{gap:6px;flex-wrap:nowrap}
-  .commandes .btn{padding:0 12px;gap:6px;font-size:15px}
+  .commandes .btn{padding:0 12px;gap:6px;font-size:14px}
   .commandes .btn-go{min-width:8rem}
   .commandes .btn-icone{padding:0}
   .commandes .btn svg{width:18px;height:18px}
   .long{display:none} /* « Recommencer le niveau » -> « Recommencer » (titre complet au survol) */
   .vitesse{width:100px;font-size:14px}
-  .verdict{min-height:0;padding:4px 12px;gap:12px;font-size:15px;line-height:1.3}
-  .verdict strong{font-size:16px}
+  .verdict{min-height:0;padding:4px 12px;gap:12px;font-size:14px;line-height:1.3}
+  .verdict strong{font-size:15px}
   .verdict .etoiles i{font-size:24px}
 }
 
