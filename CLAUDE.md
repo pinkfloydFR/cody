@@ -93,7 +93,9 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
 - **Écrans peu hauts** (tablette 1280 x 800, portable 1366 x 768 ; `min-width:1001px` et `max-height:900px`,
   29/11/2026) : mise en page compacte (barre du haut sur une ligne, consigne, objectif et polices réduits), la scène prend la hauteur restante (160 px minimum), commandes sur
   une ligne, « Recommencer le niveau » abrégé (`.long`, titre au survol). Hauteur en `100dvh` (barre
-  d'adresse Android). Les boutons PDF / Prof (icône + texte) ne prennent pas la largeur fixe de `.btn-icone`.
+  d'adresse Android). Menus de niveaux « 1 » à « 6 » (`.lvl` masqué). `COMPACT` (`atelier.js`, même requête) :
+  ascenseurs Blockly de 15 px (25 sur tactile) et marge de la boîte à blocs de 4 px. La tablette agrandit la
+  page d'environ 18 % : tester en **1085 x 590** (bloc `max-width:1180px`). Les boutons PDF / Prof (icône + texte) ne prennent pas la largeur fixe de `.btn-icone`.
 - « Ton programme » : « Supprimer les blocs grisés » (`A.boutonNettoyer`, un seul groupe d'événements,
   Ctrl+Z les rend). Manutention : colonnes 5/7, blocs à l'échelle 1/1,2 (1,1 au traçage).
 

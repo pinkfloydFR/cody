@@ -187,7 +187,13 @@
     ws.resize();
   }
 
+  /* Écrans peu hauts (tablette) : même règle que le mode compact de tortue.css */
+  const COMPACT = matchMedia("(min-width: 1001px) and (max-height: 900px)").matches;
+
   function injecter(id, boite, echelle = 1.1) {
+    /* Tablette : Blockly prend des ascenseurs de 25 px sur écran tactile, et la boîte à blocs s'élargit
+       d'autant ; on garde ceux du PC (15 px) */
+    if (COMPACT && B.Scrollbar) B.Scrollbar.scrollbarThickness = 15;
     const ws = B.inject(id, {
       toolbox: boite, renderer: "cody", theme: theme(), media: "media/", trashcan: true,
       sounds: false, /* aucun son : en classe, cela devient vite pénible (demande de l'enseignant) */
@@ -196,6 +202,10 @@
       plugins: { metricsManager: MetriquesCody },
     });
     ws.addChangeListener(B.Events.disableOrphans);
+    /* Tablette : marges de la boîte à blocs réduites (8 px par défaut) ; prises en compte au prochain
+       remplissage de la boîte (updateToolbox, à chaque niveau) */
+    const volet = ws.getFlyout && ws.getFlyout();
+    if (COMPACT && volet) { volet.MARGIN = 4; volet.reflow && volet.reflow(); }
     centrerPoubelle(ws);
     /* Ascenseurs seulement quand le programme dépasse de la vue (pas au départ d'un niveau) */
     let attente = 0;
@@ -296,7 +306,10 @@
       if (ici) menu.classList.add("menu-courant");
       const gagnees = indices.reduce((t, i) => t + (notes[i] || 0), 0);
       const complet = ici ? `${nom} · niveau ${courant + 1}` : nom, score = `★ ${gagnees}/${indices.length * 3}`;
-      titre.append(creer("span", "menu-nom", `LVL${g + 1}`));
+      /* « LVL » masqué sur les écrans peu hauts (tablette) : il ne reste que le numéro (CSS, .lvl) */
+      const nomCourt = creer("span", "menu-nom");
+      nomCourt.append(creer("span", "lvl", "LVL"), `${g + 1}`);
+      titre.append(nomCourt);
       titre.title = `${complet} (${score})`;
       titre.setAttribute("aria-label", `${complet}, score ${gagnees} sur ${indices.length * 3}`);
       const tete = creer("div", "menu-tete");
