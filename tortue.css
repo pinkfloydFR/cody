@@ -253,6 +253,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
    la scène prend la hauteur restante. Le PC en 1920 x 1080 n'est pas concerné. */
 .long{display:inline}
 @media (min-width:1001px) and (max-height:900px){
+  /* Barre du haut sur une seule ligne en 1280 px : espacements resserrés */
+  .barre{gap:4px 10px;padding:0 10px}
+  .onglets a{padding:0 12px}
+  .menu summary{padding:0 10px;gap:6px}
+  .niveaux{gap:4px}
+  .niv{width:2.4rem;font-size:15px}
+  .niv.niv-intro{padding:0 12px}
+  .outils-export{gap:5px}
+  .barre .btn-icone{padding:0 9px}
+  .barre .btn-icone:not(:has(span)){padding:0}
   .jeu{gap:8px;padding:8px}
   .carte-travail{padding:8px 12px;gap:6px}
   .carte-travail>.plateau{min-height:160px}
