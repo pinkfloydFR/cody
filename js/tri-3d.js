@@ -243,6 +243,22 @@ function plateau(x, angle, numero) {
   return g;
 }
 
+/* Nom peint à plat (dessus d'un plateau ou d'un capot) : peinture claire usée, le plus grand possible ;
+   un mot long (« ENTRÉE ») est réduit pour tenir dans le carré. Lisible depuis la caméra (haut = nord). */
+function marquage(texte, l) {
+  const t = texture(512, 512, (g, w, h) => {
+    g.font = "700 400px Luciole, sans-serif";
+    const taille = Math.min(400, Math.floor(400 * 470 / g.measureText(texte).width));
+    g.fillStyle = "rgba(226,228,220,.82)"; g.font = `700 ${taille}px Luciole, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(texte, w / 2, h / 2 + taille * .05);
+    g.globalCompositeOperation = "destination-out";
+    grain(g, w, h, 2500, .5, 3);
+  });
+  const m = objet(new T.PlaneGeometry(l, l), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, depthWrite: false }), 0, 0, 0);
+  m.castShadow = false;
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
 /* Capot au bout d'une voie, ouverture tournée vers la voie */
 function capot(x, z, angle) {
   const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = angle; monde.add(g);
@@ -270,6 +286,8 @@ capot(-12.4, 0, 0);
 capot(12.4, 0, Math.PI);
 capot(P1, -7.8, -Math.PI / 2);
 capot(P2, -7.8, -Math.PI / 2);
+/* Nom de la voie peint sur le toit de chaque capot */
+for (const [nom, x, z] of [["ENTRÉE", -12.4, 0], ["C", 12.4, 0], ["A", P1, -7.8], ["B", P2, -7.8]]) marquage(nom, 1.8).position.set(x, 2.302, z);
 /* butoir de la voie d'attente */
 bloc(2.1, .75, .34, peint(5, 1), P1, .95, 8.0);
 

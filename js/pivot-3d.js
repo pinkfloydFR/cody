@@ -184,6 +184,23 @@ const danger = (rx, ry) => texture(256, 256, (g, l, h) => {
 }, rx, ry);
 const peint = (rx, ry) => new T.MeshStandardMaterial({ map: danger(rx, ry), roughness: .75 });
 
+/* Nom peint à plat (dessus d'un plateau ou d'un capot) : peinture claire usée, le plus grand possible ;
+   un mot long (« ENTRÉE ») est réduit pour tenir dans le carré. Lisible depuis la caméra (haut = nord). */
+function marquage(texte, l) {
+  const t = texture(512, 512, (g, w, h) => {
+    g.font = "700 400px Luciole, sans-serif";
+    const taille = Math.min(400, Math.floor(400 * 470 / g.measureText(texte).width));
+    g.fillStyle = "rgba(226,228,220,.82)"; g.font = `700 ${taille}px Luciole, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(texte, w / 2, h / 2 + taille * .05);
+    g.globalCompositeOperation = "destination-out";
+    grain(g, w, h, 2500, .5, 3);
+  });
+  const m = objet(new T.PlaneGeometry(l, l), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, depthWrite: false }), 0, 0, 0);
+  m.castShadow = false;
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
+
 /* ---------- Tapis, construits vers l'est puis pivotés autour de leur cran ---------- */
 const DEBUT = PRISE - .95;
 const DIR = { O: Math.PI, N: Math.PI / 2, E: 0, S: -Math.PI / 2 };
@@ -225,6 +242,9 @@ for (const [poste, p] of Object.entries(postes)) {
     bloc(.14, 1.5, 2.2, G, x + .84, 1.3, 0, g);
     bloc(1.82, .16, 2.22, peint(4, 1), x, 1.88, 0, g);
     for (let z = -.85; z <= .86; z += .21) bloc(.05, 1.15, .17, CAOUTCHOUC, x - .92, 1.25, z, g);
+    /* Nom du tapis peint sur le toit, posé dans le monde (pas tourné avec le tapis) : lisible de face */
+    const [dx, dz] = au(DIR[p.dir], x);
+    marquage(p.nom || "ENTRÉE", 1.7).position.set(enX(p.cran) + dx, 2.152, dz);
   }
 }
 

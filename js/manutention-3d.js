@@ -122,11 +122,14 @@ function plaque(texte, l = 1.1, rapport = .3125) {
   });
   return [new T.PlaneGeometry(l, l * rapport), new T.MeshStandardMaterial({ map: t, roughness: .6 })];
 }
-/* Numéro peint sur le dessus d'un plateau (visible quand la pile est vide) : peinture claire usée */
+/* Nom peint à plat (dessus d'un plateau ou d'un capot) : peinture claire usée, le plus grand possible ;
+   un mot long (« ENTRÉE ») est réduit pour tenir dans le carré. Lisible depuis la caméra (haut = nord). */
 function marquage(texte, l) {
   const t = texture(512, 512, (g, w, h) => {
-    g.fillStyle = "rgba(226,228,220,.82)"; g.font = "700 400px Luciole, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText(texte, w / 2, h / 2 + 20);
+    g.font = "700 400px Luciole, sans-serif";
+    const taille = Math.min(400, Math.floor(400 * 470 / g.measureText(texte).width));
+    g.fillStyle = "rgba(226,228,220,.82)"; g.font = `700 ${taille}px Luciole, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(texte, w / 2, h / 2 + taille * .05);
     g.globalCompositeOperation = "destination-out";
     grain(g, w, h, 2500, .5, 3);
   });
@@ -253,6 +256,9 @@ function capot(x, sens) {
 }
 capot(-10.5, 1);
 capot(10.5, -1);
+/* Nom du tapis peint sur le toit du capot */
+marquage("ENTRÉE", 2.1).position.set(-10.5, 2.462, 0);
+marquage("SORTIE", 2.1).position.set(10.5, 2.462, 0);
 
 /* ---------- Décor : armoire de commande et écran ---------- */
 const facade = texture(384, 640, (g, l, h) => {
