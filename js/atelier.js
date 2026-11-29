@@ -269,17 +269,19 @@
   const sansMarques = (texte) => (texte || "").replace(/\{(\w+)\}/g, "$1");
   const consigne = (el, verbe, suite) => el.replaceChildren(creer("strong", "", verbe), " ", ...riche(suite));
 
-  /* Un bouton de niveau ; « complet » : avec son titre, pour une ligne de menu */
+  /* Un bouton de niveau ; « complet » : avec son titre, pour une ligne de menu. Nom affiché : n.code
+     (« 2B » à la manutention), sinon le rang + 1 (traçage) */
+  const codeNiveau = (n, i) => n.code || String(i + 1);
   function boutonNiveau(n, i, courant, notes, ouvrir, complet) {
     const b = creer("button", complet ? "menu-niveau" : "niv");
     b.type = "button";
     const note = notes[i] || 0;
-    b.setAttribute("aria-label", `Niveau ${i + 1} : ${n.titre}${note ? `, score ${note} sur 3` : ""}`);
+    b.setAttribute("aria-label", `Niveau ${codeNiveau(n, i)} : ${n.titre}${note ? `, score ${note} sur 3` : ""}`);
     if (!complet) b.title = n.titre;
     if (i === courant) b.setAttribute("aria-current", "true");
     const s = etoiles(note);
     s.setAttribute("aria-hidden", "true");
-    b.append(creer("span", complet ? "menu-numero" : "", String(i + 1)));
+    b.append(creer("span", complet ? "menu-numero" : "", codeNiveau(n, i)));
     if (complet) b.append(creer("span", "menu-titre", n.titre));
     b.append(s);
     b.addEventListener("click", () => ouvrir(i));
@@ -293,7 +295,7 @@
     const ici = indices.includes(courant);
     if (ici) menu.classList.add("menu-courant");
     const gagnees = indices.reduce((t, i) => t + (notes[i] || 0), 0);
-    const complet = ici ? `${nom} · niveau ${courant + 1}` : nom, score = `★ ${gagnees}/${indices.length * 3}`;
+    const complet = ici ? `${nom} · niveau ${codeNiveau(niveaux[courant], courant)}` : nom, score = `★ ${gagnees}/${indices.length * 3}`;
     titre.append(nomCourt);
     titre.title = `${complet} (${score})`;
     titre.setAttribute("aria-label", `${complet}, score ${gagnees} sur ${indices.length * 3}`);
@@ -680,7 +682,7 @@
       const { toile } = await imageBlocs(etat, o.apres);
       const pages = window.ExportPDF.composer({ ...n, atelier: o.atelier, bareme: texteBareme(n.opt),
         detail: `Mon programme : ${nbBlocs(o.compter())}`, url: adresse(), vide: "Ton programme est vide." }, toile);
-      window.ExportPDF.telecharger(await window.ExportPDF.fabriquer(pages), `cody-${o.fichier}-niveau-${n.num}.pdf`);
+      window.ExportPDF.telecharger(await window.ExportPDF.fabriquer(pages), `cody-${o.fichier}-niveau-${n.code || n.num}.pdf`);
     }));
 
     /* Espace prof : mot de passe, puis choix des niveaux */
@@ -730,14 +732,14 @@
         for (const s of niveaux) {
           const l = creer("label"), c = creer("input");
           c.type = "checkbox"; c.value = s.num; c.checked = s.num === courant;
-          l.append(c, ` ${s.num} · ${s.titre}`);
+          l.append(c, ` ${s.code || s.num} · ${s.titre}`);
           f.append(l);
         }
         return f;
       }));
       annulerAppliquer();
       const ici = o.solutions().find((s) => s.num === courant);
-      appliquer.querySelector("span").textContent = `Appliquer la correction du niveau ${courant}`;
+      appliquer.querySelector("span").textContent = `Appliquer la correction du niveau ${o.niveau().code || courant}`;
       appliquer.dataset.normal = appliquer.querySelector("span").textContent;
       appliquer.disabled = !(ici && ici.etat && o.appliquer);
       appliquer.title = appliquer.disabled ? "Pas de solution pour ce niveau" : "Efface ton programme et le remplace par la solution";
@@ -754,12 +756,12 @@
       for (const [i, s] of choisis.entries()) {
         etat.textContent = `Préparation : ${i + 1} sur ${choisis.length}…`;
         const f = creer("figure");
-        f.append(creer("h3", "", `${s.groupe ? s.groupe + " · " : ""}Niveau ${s.num} · ${s.titre}`));
+        f.append(creer("h3", "", `${s.groupe ? s.groupe + " · " : ""}Niveau ${s.code || s.num} · ${s.titre}`));
         if (s.etat) {
           const { toile, nb } = await imageBlocs(s.etat, o.apres);
           const img = creer("img");
           img.src = toile.toDataURL("image/png");
-          img.alt = `Solution du niveau ${s.num} en blocs`;
+          img.alt = `Solution du niveau ${s.code || s.num} en blocs`;
           img.width = Math.round(toile.width / 2); /* la toile est dessinée à ×2 : taille réelle des blocs */
           f.append(creer("figcaption", "", `Solution en ${nbBlocs(s.nb ?? nb)} · ${texteBareme(s.opt)}`), img);
         } else f.append(creer("figcaption", "", "Pas de solution : niveau de création libre."));
@@ -818,7 +820,7 @@
           detail: s.etat ? `Solution en ${nbBlocs(s.nb ?? nb)}` : "", url: adresse(), vide: "Pas de solution : niveau de création libre." }, toile));
       }
       etat.textContent = "Écriture du PDF…";
-      const nom = choisis.length === 1 ? `cody-${o.fichier}-niveau-${choisis[0].num}-solution.pdf` : `cody-${o.fichier}-solutions.pdf`;
+      const nom = choisis.length === 1 ? `cody-${o.fichier}-niveau-${choisis[0].code || choisis[0].num}-solution.pdf` : `cody-${o.fichier}-solutions.pdf`;
       window.ExportPDF.telecharger(await window.ExportPDF.fabriquer(pages), nom);
       etat.textContent = `PDF prêt : ${choisis.length} niveau${choisis.length > 1 ? "x" : ""}.`;
     }));

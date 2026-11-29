@@ -75,7 +75,9 @@ window.ExportPDF = (() => {
     const date = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
     p.g.textAlign = "right"; p.g.fillText(date, LARGEUR - MARGE, y + 22); p.g.textAlign = "left";
     y += 34;
-    ecrire(`Niveau ${infos.num} sur ${infos.total} · ${infos.titre}`, 40, true, ENCRE, 1.3);
+    /* « Niveau 2B » à la manutention (groupes), « Niveau 3 sur 13 » au traçage */
+    const numero = infos.groupe ? `Niveau ${infos.code} (${infos.groupe})` : `Niveau ${infos.num} sur ${infos.total}`;
+    ecrire(`${numero} · ${infos.titre}`, 40, true, ENCRE, 1.3);
     if (infos.solution) {
       y += 14;
       p.g.font = `700 24px ${POLICE}`;
@@ -121,7 +123,7 @@ window.ExportPDF = (() => {
       if (source < image.height) {
         p = nouvellePage(); y = MARGE;
         p.g.font = `400 22px ${POLICE}`; p.g.fillStyle = DOUX;
-        p.g.fillText(`Cody · Niveau ${infos.num} · ${infos.titre} (suite)`, MARGE, y + 22);
+        p.g.fillText(`Cody · Niveau ${infos.code || infos.num} · ${infos.titre} (suite)`, MARGE, y + 22);
         y += 60;
       }
     }

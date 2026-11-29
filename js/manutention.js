@@ -5,6 +5,15 @@
      24 à 27 : bras pivotant sur rail (pivot.js) */
   /* 28 à 34 : bras sur rail avec des variables (groupe « Variables », manutention-moteur.js) */
   const NIVEAUX = [...M.NIVEAUX, ...window.Tri.NIVEAUX, ...window.Pivot.NIVEAUX, ...window.PivotRail.NIVEAUX, ...M.VARIABLES];
+  /* Nom affiché d'un niveau (29/11/2026, demande de l'enseignant) : numéro du groupe (menu « LVL ») puis une
+     lettre, « 1A », « 1B »…, « 2A »… Le rang dans NIVEAUX (0 à 36) reste la clé des sauvegardes. */
+  {
+    let g = 0, k = 0, avant = null;
+    for (const n of NIVEAUX) {
+      if (n.groupe !== avant) { g++; k = 0; avant = n.groupe; }
+      n.code = `${g}${String.fromCharCode(65 + k++)}`;
+    }
+  }
   /* La machine d'un niveau, d'après son groupe */
   const machine = (n) => ({ Convoyeurs: "tri", Pivot: "pivot", "Pivot + rail": "rail" })[n.groupe] || "bras";
   const $ = (id) => document.getElementById(id);
@@ -351,7 +360,26 @@
       d.append(A.creer("dt", "", nom), dd);
       return d;
     }));
+    ajusterReleve();
   }
+  /* Le relevé reste sur une ligne : s'il dépasse, sa police diminue (par demi-pixel, 9 px au moins).
+     Pendant un niveau elle ne fait que diminuer (pas de va-et-vient pendant l'animation) ; elle repart
+     de la taille du CSS quand les libellés changent (autre machine) ou que la place change. */
+  let cleReleve = "", largeurReleve = 0;
+  function ajusterReleve(reprendre = false) {
+    const el = $("releve");
+    const cle = [...el.querySelectorAll("dt")].map((d) => d.textContent).join("|");
+    if (reprendre || cle !== cleReleve) { cleReleve = cle; el.style.fontSize = ""; }
+    let taille = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && taille > 9) {
+      taille -= .5;
+      el.style.fontSize = `${taille}px`;
+    }
+  }
+  new ResizeObserver(() => {
+    const l = $("releve").clientWidth;
+    if (l !== largeurReleve) { largeurReleve = l; ajusterReleve(true); }
+  }).observe($("releve"));
   const etatDepart = (cas, pos) => ({ pos, main: null, piles: { 1: [], 2: [], 3: [], S: [], E: [], ...cas.depart }, vars: { ...(cas.vars || {}) } });
 
   function montrer(cas = tirage, pos = pince) {
@@ -639,7 +667,7 @@
     kit = { tri: window.KitTri, pivot: window.KitPivot, rail: window.KitRail, bras: KitBras }[machine(niv)];
     basculer();
     memo.ecrire("manut-niveau", i);
-    $("niv-num").textContent = `Niveau ${i + 1} sur ${NIVEAUX.length}`;
+    $("niv-num").textContent = `Niveau ${niv.code} · ${niv.groupe}`;
     $("titre-niveau").textContent = niv.titre;
     A.consigne($("texte-niveau"), niv.verbe, niv.texte);
     A.bareme($("bareme"), niv.opt);
@@ -764,7 +792,7 @@
   })();
   const machineVue = (vue) => (vue.tri ? "tri" : vue.rail ? "rail" : vue.pivot ? "pivot" : "bras");
   function envoyerVue(vue) {
-    if (ecranPret) ecran.postMessage({ type: "vue", machine: machineVue(vue), vue, titre: `Niveau ${numNiv + 1} · ${niv.titre}` }, "*");
+    if (ecranPret) ecran.postMessage({ type: "vue", machine: machineVue(vue), vue, titre: `Niveau ${niv.code} · ${niv.titre}` }, "*");
   }
   async function deporter() {
     let place = "width=1280,height=720";
@@ -850,7 +878,7 @@
   const versBlocs = (n) => ({ blocks: { languageVersion: 0, blocks: [{ type: "manut_depart", x: 30, y: 30, deletable: false,
     ...(n.prog.length ? { next: { block: chaineModele(n.prog, machine(n)) } } : {}) }] } });
   const KITS = () => ({ bras: KitBras, tri: window.KitTri, pivot: window.KitPivot, rail: window.KitRail });
-  const infosNiveau = (n, i) => ({ num: i + 1, total: NIVEAUX.length, titre: n.titre, verbe: n.verbe, texte: n.texte, opt: n.opt, groupe: n.groupe });
+  const infosNiveau = (n, i) => ({ num: i + 1, code: n.code, total: NIVEAUX.length, titre: n.titre, verbe: n.verbe, texte: n.texte, opt: n.opt, groupe: n.groupe });
   A.exports({
     atelier: "Manutention", fichier: "manutention", ws,
     niveau: () => infosNiveau(niv, numNiv),

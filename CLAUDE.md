@@ -143,6 +143,11 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
 
 ## Atelier Manutention : commun (`js/manutention.js`)
 
+- **Noms des niveaux** (29/11/2026) : numéro du groupe + lettre, « 1A » à « 6J » (`n.code`), partout où un
+  niveau est affiché (menus, en-tête, second écran, PDF, espace prof). Le rang (0 à 36) reste la clé des
+  sauvegardes ; les numéros 1 à 37 de ce fichier sont ces rangs.
+- **Relevé** sous la scène : une ligne, hauteur fixe ; `ajusterReleve` réduit la police si elle dépasse
+  (9 px au moins ; seulement à la baisse pendant un niveau), sinon la scène sautait.
 - 37 niveaux : bras (1 à 12, « Piles » et « Tapis »), centre de tri (13 à 18, « Convoyeurs »), bras
   pivotant (19 à 23, « Pivot »), pivot sur rail (24 à 27, « Pivot + rail »), variables (28 à 37, bras).
   `kit` vaut `KitBras`, `KitTri`, `KitPivot` ou `KitRail` (même interface : moteur, compiler,

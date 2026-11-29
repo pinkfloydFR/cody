@@ -155,8 +155,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .vue-outils .aide-3d{position:static}
 .vue-outils .btn-mini{background:rgba(15,20,28,.72);color:#fff;border-color:#46556b}
 
-.releve{display:flex;flex-wrap:wrap;margin:0;border:1px solid var(--trait);border-radius:4px;background:var(--fond2)}
-.releve div{flex:1 1 auto;display:flex;gap:7px;justify-content:center;white-space:nowrap;padding:5px 10px;border-left:1px solid var(--trait)}
+/* Relevé : toujours sur une ligne (sinon la scène saute quand il s'allonge) ; manutention.js réduit la
+   police si la ligne dépasse. Marges en em : elles rétrécissent avec le texte. */
+.releve{display:flex;flex-wrap:nowrap;overflow:hidden;height:37px;margin:0;border:1px solid var(--trait);border-radius:4px;background:var(--fond2)}
+.releve div{flex:1 0 auto;display:flex;align-items:center;gap:.4em;justify-content:center;white-space:nowrap;padding:.3em .6em;border-left:1px solid var(--trait)}
 .releve dd{white-space:pre}
 .releve div:first-child{border-left:0}
 .releve dt{color:var(--doux)}
@@ -282,7 +284,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
   .objectif-pied{margin-top:3px;font-size:13px}
   .objectif-pied .bareme{font-size:12px}
   .objectif{flex-basis:min(15rem,32%)}
-  .releve div{padding:2px 8px;gap:5px;font-size:14px}
+  .releve{font-size:14px;height:28px} /* hauteur fixe : la police réduite ne la change pas */
+  .releve div{padding:.15em .4em;gap:.3em}
   .commandes{gap:6px} /* passe à la ligne seulement si la place manque (traçage, colonne plus étroite) */
   .commandes .btn{padding:0 12px;gap:6px;font-size:14px}
   .commandes .btn-go{min-width:8rem}

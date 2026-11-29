@@ -222,7 +222,7 @@
     const numeros = (l) => l.map((c) => c.l).join(" ") || "—";
     const releve = (e) => [...(G.rail ? [["cran", e.cran]] : []), ["bras face à", COURT[e.dir]],
       ["caisse tenue", e.main ? e.main.l : "aucune"], ...(G.rail ? [["en attente", numeros(e.piles.attente)]] : []),
-      ["livrées", G.sorties.map((k) => G.postes[k].nom.toLowerCase().replace(/^[a-d]$/, (x) => x.toUpperCase()) + " : " + numeros(e.piles[k])).join("   ")]];
+      ["livrées", G.sorties.map((k) => G.postes[k].nom.toLowerCase().replace(/^[a-d]$/, (x) => x.toUpperCase()) + " : " + numeros(e.piles[k])).join("  ")]];
 
     /* « tourné vers le nord » ou « au cran 2, tourné vers le nord » */
     const decrire = (position) => {

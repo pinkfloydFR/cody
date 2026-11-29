@@ -637,7 +637,7 @@
   }, null);
   const versBlocs = (prog) => ({ blocks: { languageVersion: 0, blocks: [{ type: "tortue_depart", x: 30, y: 30, deletable: false,
     ...(prog.length ? { next: { block: chaineModele(prog) } } : {}) }] } });
-  const infosNiveau = (n, i) => ({ num: i + 1, total: NIVEAUX.length, titre: n.titre, verbe: n.verbe, texte: n.texte, opt: n.opt });
+  const infosNiveau = (n, i) => ({ num: i + 1, code: String(i + 1), total: NIVEAUX.length, titre: n.titre, verbe: n.verbe, texte: n.texte, opt: n.opt });
   A.exports({
     atelier: "Traçage", fichier: "tracage", ws,
     niveau: () => infosNiveau(niv, numNiv),
