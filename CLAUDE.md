@@ -245,8 +245,8 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
   des capots (`nomsCapot`) et « ATTENTE » sur la table d'attente du rail. Pas sur ce qui a déjà un dessin.
   `
 ` = plusieurs lignes : entrée des pivots « ENTRÉE / OUEST ». Panneaux qui répètent un nom peint :
-  désactivés par `ETIQUETTES_DOUBLEES = false` (tri, pivot, rail ; code gardé, essai). Gardés : SUD, ATTENTE,
-  PLATEAU, et ceux du bras (capots au bord de l'image).
+  désactivés par `ETIQUETTES_DOUBLEES = false` (bras, tri, pivot, rail ; code gardé, essai). Gardés : SUD,
+  ATTENTE, PLATEAU, plaques 1 / 2 / 3 des piles (numéro peint caché par les caisses).
 - Une scène n'est créée qu'à la première ouverture d'un niveau de sa machine (`moteur(nom)`).
 - `Commun3D.fusionner(racine, mobiles)` fusionne les pièces fixes (une par matière) en fin de `creer`,
   et chaque caisse. **Toute nouvelle pièce qui bouge doit être ajoutée à `mobiles`** (sinon elle est

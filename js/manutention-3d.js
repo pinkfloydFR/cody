@@ -122,6 +122,9 @@ function plaque(texte, l = 1.1, rapport = .3125) {
   });
   return [new T.PlaneGeometry(l, l * rapport), new T.MeshStandardMaterial({ map: t, roughness: .6 })];
 }
+/* Étiquettes qui répètent un nom déjà peint sur un capot : désactivées le 29/11/2026 (essai de
+   l'enseignant), code gardé. Remettre à true pour les réafficher. */
+const ETIQUETTES_DOUBLEES = false;
 /* Nom peint à plat (dessus d'un plateau ou d'un capot) : peinture claire usée, le plus grand possible ;
    un mot long (« ENTRÉE ») est réduit pour tenir dans le carré ; « \n » pour plusieurs lignes. Lisible depuis la caméra (haut = nord). */
 function marquage(texte, l, parent = monde) {
@@ -248,8 +251,8 @@ function tapis(x0, x1, nom) {
   }
   for (let x = x0 + .25; x <= x1; x += 2.1) for (const z of [-.8, .8]) pied(x, z, .45);
   for (const x of [x0, x1]) cyl(.17, 1.7, CLAIR, x, .5, 0).rotation.x = Math.PI / 2;
-  /* Étiquette gardée : les capots du bras sont au bord de l'image, souvent coupés */
-  objet(...plaque(nom, 1.8), nom === "ENTRÉE" ? x1 - 1.1 : x0 + 1.1, .18, 1.12);
+  /* Étiquette qui répète le nom peint sur le capot : désactivée (voir ETIQUETTES_DOUBLEES) */
+  if (ETIQUETTES_DOUBLEES) objet(...plaque(nom, 1.8), nom === "ENTRÉE" ? x1 - 1.1 : x0 + 1.1, .18, 1.12);
 }
 tapis(-11.4, -4.15, "ENTRÉE");
 tapis(4.15, 11.4, "SORTIE");
