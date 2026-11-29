@@ -57,8 +57,8 @@
       couleurs: true, indice: "Répète 4 fois le motif : un carré rouge, un virage, un carré bleu, un virage.",
       depart: [0, 0, 90], prog: [R(4, co(ROUGE), R(4, fd(80), rt(90)), rt(45), co(BLEU), R(4, fd(80), rt(90)), rt(45))], opt: 11,
       blocs: [...BASE, "couleur"] },
-    { titre: "Création libre", verbe: "CRÉER", texte: "ton propre dessin, avec les couleurs et les épaisseurs (sans modèle).",
-      indice: "Essaie de répéter 36 fois un carré en tournant de 10° à chaque fois…",
+    { titre: "Création libre", verbe: "CRÉER", texte: "ce que tu veux ! Bravo, tu as fini tous les niveaux : celui-ci te permet de laisser libre cours à ton imagination, ou de tester tes nouvelles compétences. Pas de modèle, pas de bonne réponse.",
+      idee: true, indice: "Ici, il n'y a rien à trouver : pas de solution, pas d'étoiles.\nPas d'idée pour commencer ? Par exemple, répète 36 fois un carré en tournant de 10° à chaque fois.",
       depart: [0, 0, 90], prog: null, opt: 0, blocs: TOUS },
   ];
 
@@ -580,7 +580,7 @@
     document.getElementById("titre-niveau").textContent = niv.titre;
     A.consigne(document.getElementById("texte-niveau"), niv.verbe, niv.texte);
     A.bareme(document.getElementById("bareme"), niv.opt);
-    indice(niv.indice);
+    indice(niv.indice, niv.idee ? "Une idée" : undefined);
     ws.updateToolbox(boiteOutils(niv.blocs));
     chargement = true;
     ws.clear();

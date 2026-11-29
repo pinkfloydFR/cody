@@ -279,11 +279,14 @@
     b.setAttribute("aria-label", `Niveau ${codeNiveau(n, i)} : ${n.titre}${note ? `, score ${note} sur 3` : ""}`);
     if (!complet) b.title = n.titre;
     if (i === courant) b.setAttribute("aria-current", "true");
-    const s = etoiles(note);
-    s.setAttribute("aria-hidden", "true");
     b.append(creer("span", complet ? "menu-numero" : "", codeNiveau(n, i)));
     if (complet) b.append(creer("span", "menu-titre", n.titre));
-    b.append(s);
+    /* Création libre (opt 0) : pas d'étoiles, il n'y a rien à réussir */
+    if (n.opt) {
+      const s = etoiles(note);
+      s.setAttribute("aria-hidden", "true");
+      b.append(s);
+    }
     b.addEventListener("click", () => ouvrir(i));
     return b;
   }
@@ -294,11 +297,11 @@
     menu.name = "niveaux"; /* un seul menu ouvert à la fois */
     const ici = indices.includes(courant);
     if (ici) menu.classList.add("menu-courant");
-    const gagnees = indices.reduce((t, i) => t + (notes[i] || 0), 0);
-    const complet = ici ? `${nom} · niveau ${codeNiveau(niveaux[courant], courant)}` : nom, score = `★ ${gagnees}/${indices.length * 3}`;
+    const gagnees = indices.reduce((t, i) => t + (notes[i] || 0), 0), max = indices.filter((i) => niveaux[i].opt).length * 3;
+    const complet = ici ? `${nom} · niveau ${codeNiveau(niveaux[courant], courant)}` : nom, score = `★ ${gagnees}/${max}`;
     titre.append(nomCourt);
     titre.title = `${complet} (${score})`;
-    titre.setAttribute("aria-label", `${complet}, score ${gagnees} sur ${indices.length * 3}`);
+    titre.setAttribute("aria-label", `${complet}, score ${gagnees} sur ${max}`);
     const tete = creer("div", "menu-tete");
     tete.append(creer("span", "menu-groupe", complet), creer("span", "menu-score", score));
     liste.append(tete);
@@ -397,7 +400,7 @@
   function boutonIndice(bouton) {
     const fenetre = creer("dialog", "indice-fenetre"), carte = creer("div", "indice-carte");
     const texte = creer("p"), ok = creer("button", "btn btn-go", "Compris");
-    const titre = creer("h2", "", "Un indice");
+    const titre = creer("h2");
     titre.id = "indice-titre";
     fenetre.setAttribute("aria-labelledby", "indice-titre");
     ok.type = "button";
@@ -407,7 +410,9 @@
     fenetre.append(carte);
     document.body.append(fenetre);
     bouton.addEventListener("click", () => fenetre.showModal());
-    return (t) => {
+    /* « nom » : titre de la fenêtre (« Une idée » en création libre, où il n'y a rien à trouver) */
+    return (t, nom = "Un indice") => {
+      titre.textContent = nom;
       texte.replaceChildren(...riche(t));
       bouton.hidden = !t;
       if (fenetre.open) fenetre.close();

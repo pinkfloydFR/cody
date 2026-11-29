@@ -8,9 +8,10 @@
 
   /* Étoiles gagnées : { numéro de niveau: note } (« tortue-etoiles », « manut-notes-2 ») */
   for (const el of document.querySelectorAll(".atelier-score")) {
-    const notes = lire(el.dataset.cle, {}), niveaux = Number(el.dataset.niveaux);
+    /* data-notes : niveaux notés (la création libre du traçage n'a pas d'étoiles) */
+    const notes = lire(el.dataset.cle, {}), niveaux = Number(el.dataset.niveaux), notes3 = Number(el.dataset.notes || niveaux);
     const gagnees = Object.values(notes || {}).reduce((t, n) => t + (Number(n) || 0), 0);
-    if (gagnees) el.textContent = `${niveaux} niveaux · ★ ${gagnees} / ${niveaux * 3}`;
+    if (gagnees) el.textContent = `${niveaux} niveaux · ★ ${gagnees} / ${notes3 * 3}`;
   }
 
   /* Numéro de version à côté de « Cody » (version.txt, écrit par deployer.sh ; absent en local) */

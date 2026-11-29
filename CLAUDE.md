@@ -129,7 +129,8 @@ nombre de commits ; non versionné), reconstruction, attente de « healthy ».
   `stylo`, `couleur` (8 pastilles), `epaisseur`. Nombres en champs dans le bloc.
 - 13 niveaux **classés par difficulté** : carré, carré rouge, triangle, escalier, carré bicolore,
   étoile, pointillés, triangle tricolore, escalier coloré, rosace, maison, rosace bicolore, création
-  libre (`prog: null`). Champs : titre, `verbe` + `texte`, indice, `depart [x, y, cap]`, `prog`
+  libre (`prog: null`, `opt: 0` : ni étoiles dans les menus ni barème ; consigne « Bravo, tu as fini tous
+  les niveaux… », indice titré « Une idée » (`idee: true`) : des élèves prenaient l'exemple pour un but, 29/11/2026). Champs : titre, `verbe` + `texte`, indice, `depart [x, y, cap]`, `prog`
   (mini-DSL `R(n, …)`, `fd`, `rt`, `lt`, `up`, `dn`, `co`), `opt`, `blocs` (boîte à outils).
 - **Pas d'eval** : `compiler()` produit des commandes (`av`, `tr`, `st`, `co`, `ep`, `hl`) ; limite 20 000.
 - Repère de Python `turtle` (cap en degrés, 0 = est), toile logique 400 × 400 centrée, canevas ×2.
