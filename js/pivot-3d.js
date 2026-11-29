@@ -332,7 +332,8 @@ if (rail) {
   for (const z of [-.7, .7]) bloc(13.6, .16, .2, CLAIR, 0, .16, z);
   for (let x = -6.7; x <= 6.75; x += .62) bloc(.26, .08, 2.0, SOMBRE, x, .04, 0);
   for (const x of [-6.95, 6.95]) bloc(.34, .6, 2.0, peint(1, 1), x, .3, 0);
-  for (const c of [1, 2, 3]) pastille(String(c), false, .5, enX(c) - (c === 2 ? 1.75 : 0), 2.0);
+  /* Numéro de chaque cran, au sol, devant le rail (le 2 entre le rail et la table d'attente) */
+  for (const c of [1, 2, 3]) pastille(String(c), false, .5, enX(c), 2.0);
   bloc(2.2, .34, 2.0, NOIR, 0, .42, 0, chariot);
   bloc(2.22, .12, 2.02, peint(6, 1), 0, .56, 0, chariot);
 } else {
