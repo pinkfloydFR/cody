@@ -318,8 +318,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 
 /* Page d'accueil du site (index.html) : choix de l'atelier */
 .accueil{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
-.accueil-titre{font-size:32px}
-.accueil-chapeau{margin:8px 0 28px;color:var(--doux);font-size:19px}
+.accueil-titre{font-size:32px;margin-bottom:28px}
 .ateliers{display:grid;grid-template-columns:repeat(2,minmax(0,22rem));gap:24px;justify-content:center;width:100%}
 .atelier-carte{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 18px 20px;background:var(--carte);color:var(--ink);
   border:1px solid var(--trait);border-top:6px solid var(--accent-plein);border-radius:12px;text-decoration:none;
@@ -340,7 +339,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .ai-bras-trait{stroke:#e5a50a;stroke-width:10;stroke-linecap:round}
 .ai-pince{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
 @media (max-width:700px){.ateliers{grid-template-columns:minmax(0,22rem)}}
-@media (max-height:700px){.accueil-titre{font-size:26px}.accueil-chapeau{margin-bottom:16px}.atelier-image{max-height:110px}}
+@media (max-height:700px){.accueil-titre{font-size:26px;margin-bottom:16px}.atelier-image{max-height:110px}}
 
 /* Page d'accueil (première visite) : courte, rien qui fasse peur */
 .jeu[hidden],.intro[hidden]{display:none}
