@@ -62,13 +62,22 @@ et sur l'idée du niveau « Tortue » de [**Blockly Games**](https://github.com/
 (Google, Apache 2.0), elle-même héritée de la tortue du langage Logo. Aucun code de Blockly Games
 n'est repris : les niveaux, les blocs, l'interpréteur et les ateliers sont écrits pour ce projet.
 
-## Mise en ligne
+## Héberger Cody
 
-Cody n'a plus de déploiement propre : il est servi, avec les autres jeux de l'enseignant, par un portail
-commun (dépôt séparé, un seul conteneur nginx) qui copie les fichiers de ce dépôt et les sert sous
-`/tracage/` et `/manutention/`. Le bouton « Menu » (`index.html`) y ramène à la page des jeux.
+Avec Docker (nginx ; en-têtes et CSP dans `deploy/nginx.conf`) :
 
-Sans serveur : ouvrir `index.html`, ou `python -m http.server 8000` dans ce dossier.
+```sh
+docker compose up -d --build        # puis http://localhost:8080  (autre port : PORT=8090 docker compose up -d --build)
+```
+
+Derrière un reverse proxy (Traefik, Caddy…), retirer `ports` du `docker-compose.yml` et brancher le
+conteneur sur le réseau du proxy. Mise à jour d'une installation clonée : `./deploy/deployer.sh` (pull,
+`version.txt` pour la mise à jour automatique des pages ouvertes, reconstruction).
+
+Sans Docker : `python -m http.server 8000` dans ce dossier, ou ouvrir `index.html`.
+
+Notre propre mise en ligne passe par un portail commun à plusieurs jeux (dépôt séparé), qui sert ces
+mêmes fichiers sous `/tracage/` et `/manutention/`.
 
 ## Tests
 

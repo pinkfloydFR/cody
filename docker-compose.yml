@@ -1,0 +1,29 @@
+# Cody, hébergé seul : site statique servi par nginx.
+#   docker compose up -d --build      puis http://localhost:8080  (autre port : PORT=8090 docker compose up -d)
+# Derrière un reverse proxy, retirer « ports » et brancher le conteneur sur le réseau du proxy.
+name: cody
+
+services:
+  cody:
+    build: .
+    image: cody:latest
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:80"
+    environment:
+      TZ: Europe/Paris
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:            # strict minimum pour nginx (écoute :80, passage à l'utilisateur nginx)
+      - CHOWN
+      - SETGID
+      - SETUID
+      - NET_BIND_SERVICE

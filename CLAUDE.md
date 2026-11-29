@@ -46,7 +46,11 @@ Les solutions (`prog` des niveaux) sont dans le JS envoyé au navigateur : rien 
 
 ## Déploiement
 
-**Plus de Docker dans ce dépôt** (29/11/2026) : Cody est servi par le portail **mesjeux** (dépôt privé
+**Docker autonome** (`Dockerfile`, `docker-compose.yml` avec port `${PORT:-8080}`, `deploy/nginx.conf`,
+`deploy/deployer.sh`) : pour qui veut héberger Cody seul ; **pas utilisé sur notre serveur**. Garder ses
+fichiers servis et sa CSP identiques à ceux de mesjeux.
+
+**Notre serveur** (29/11/2026) : Cody est servi par le portail **mesjeux** (dépôt privé
 `pinkfloydFR/mesjeux`, cloné à côté de celui-ci sur le serveur), un seul conteneur nginx pour tous les jeux
 de l'enseignant. Son `Dockerfile` copie `tracage.html`, `manutention.html`, `vue.html`, `tortue.css`, `js/`,
 `fonts/`, `media/` et `version.txt` ; nginx les sert sous `/tracage/` et `/manutention/` (mêmes fichiers),
