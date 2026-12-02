@@ -48,17 +48,17 @@ Les solutions (`prog` des niveaux) sont dans le JS envoyé au navigateur : rien 
 
 **Docker autonome** (`Dockerfile`, `docker-compose.yml` avec port `${PORT:-8080}`, `deploy/nginx.conf`,
 `deploy/deployer.sh`) : pour qui veut héberger Cody seul ; **pas utilisé sur notre serveur**. Garder ses
-fichiers servis et sa CSP identiques à ceux de mesjeux.
+fichiers servis et sa CSP identiques à ceux de cybergames.
 
-**Notre serveur** (29/11/2026) : Cody est servi par le portail **mesjeux** (dépôt privé
-`pinkfloydFR/mesjeux`, dont ce clone est un sous-dossier sur le serveur : `/home/docker/_BARO/mesjeux/cody`), un seul conteneur nginx pour tous les jeux
+**Notre serveur** (29/11/2026) : Cody est servi par le portail **cybergames** (dépôt privé
+`pinkfloydFR/cybergames`, dont ce clone est un sous-dossier sur le serveur : `/home/docker/_BARO/cybergames/cody`), un seul conteneur nginx pour tous les jeux
 de l'enseignant. Son `Dockerfile` copie `tracage.html`, `manutention.html`, `vue.html`, `tortue.css`, `js/`,
 `fonts/`, `media/` et `version.txt` ; nginx les sert sous `/tracage/` et `/manutention/` (mêmes fichiers),
 et renvoie `/tracage/index.html` et `/manutention/index.html` vers la page des jeux : le bouton « Menu »
 (`href="index.html"`) y ramène sans changer ce dépôt. `index.html` (accueil à deux cartes) ne sert plus
-qu'hors ligne. Mettre à jour : `./deploy/deployer.sh` **dans le dossier mesjeux** (pull des dépôts,
-`version.txt` de Cody, reconstruction). En-têtes et CSP : `deploy/nginx.conf` de mesjeux.
-**Nouveau fichier servi** (page, dossier) : l'ajouter au `Dockerfile` de mesjeux. Les chemins doivent rester
+qu'hors ligne. Mettre à jour : `./deploy/deployer.sh` **dans le dossier cybergames** (pull des dépôts,
+`version.txt` de Cody, reconstruction). En-têtes et CSP : `deploy/nginx.conf` de cybergames.
+**Nouveau fichier servi** (page, dossier) : l'ajouter au `Dockerfile` de cybergames. Les chemins doivent rester
 **relatifs**. Le `localStorage` est partagé avec les autres jeux du portail (même site) : préfixer les clés.
 
 - **Toujours à jour** : tout est servi en `Cache-Control: no-cache`. Le numéro s'affiche à côté de
@@ -73,7 +73,7 @@ qu'hors ligne. Mettre à jour : `./deploy/deployer.sh` **dans le dossier mesjeux
   pas de décor enfantin. Police Luciole. Cible : PC en 1920×1080. Consignes : verbe à l'infinitif en
   majuscules (champ `verbe`), tutoiement.
 - **Thème sombre par défaut** (28/11/2026) : bouton clair / sombre dans la barre (`changerTheme`, clé
-  `cody-theme`, commune aux deux ateliers, à `vue.html` et à tout le portail mesjeux, qui la lit aussi) ; `A.sombre` imite un MediaQueryList.
+  `cody-theme`, commune aux deux ateliers, à `vue.html` et à tout le portail cybergames, qui la lit aussi) ; `A.sombre` imite un MediaQueryList.
 - **Accueil** du site (`index.html`, 29/11/2026) : deux cartes (Traçage, Manutention) avec dessin, phrase
   et étoiles gagnées. Le traçage s'appelait `index.html` avant (devenu `tracage.html`).
 - **Barre du haut** (52 px) : « Cody » et version, bouton « Menu » (retour à l'accueil), logo Python (code, avec Copier), boutons
