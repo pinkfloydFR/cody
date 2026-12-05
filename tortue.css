@@ -357,6 +357,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .intro-or{color:light-dark(#a86f00,#f2b633);font-weight:700}
 .intro-regle{margin:24px auto 0;padding:16px 26px;border-radius:12px;border:2px solid #e5a50a;background:var(--carte)}
 .intro .intro-aide{margin-top:20px;color:var(--doux)}
+.intro .intro-credits{margin-top:18px;font-size:13px;color:var(--doux)}
 .intro .btn-go{margin:16px auto 0;display:flex;font-size:22px;min-height:3.5rem;padding:0 40px}
 @media (max-width:800px){.intro-etapes{grid-template-columns:minmax(0,1fr)}}
 
